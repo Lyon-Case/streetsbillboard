@@ -1,0 +1,68 @@
+{
+  "id": "./",
+  "name": "Streets Billboard — Botswana's Business Directory",
+  "short_name": "Streets Billboard",
+  "description": "Find trusted businesses, services and deals across Botswana and Southern Africa. Connect with verified local businesses on WhatsApp.",
+  "lang": "en-BW",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0D0D0D",
+  "theme_color": "#0D0D0D",
+  "categories": ["business", "shopping", "lifestyle", "travel", "food"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Transport & Logistics",
+      "short_name": "Transport",
+      "url": "categories/transport-logistics.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Food & Restaurants",
+      "short_name": "Food",
+      "url": "categories/food-restaurants.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Car Dealerships",
+      "short_name": "Cars",
+      "url": "categories/car-dealerships.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Tourism & Hospitality",
+      "short_name": "Tourism",
+      "url": "categories/tourism-hospitality.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

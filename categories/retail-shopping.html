@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Retail &amp; Shopping — Malls, boutiques, grocery stores, electronics and everyday essentials from trusted local retailers.">
+  <meta name="theme-color" content="#0D0D0D">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Streets Billboard">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="64x64" href="../icons/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png">
+  <title>Retail &amp; Shopping in Botswana | Streets Billboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/category.css">
+</head>
+<body>
+  <!-- ==================== HEADER ==================== -->
+  <header class="site-header" id="site-header">
+    <div class="nav-bar">
+      <a class="brand" href="../index.html#home" aria-label="Streets Billboard home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">Streets Billboard</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="../index.html#home">Home</a></li>
+          <li class="has-dropdown" id="categories-dropdown">
+            <button class="nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" id="categories-trigger">
+              Categories
+              <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <ul class="dropdown-menu" aria-label="Categories submenu">
+              <li><a href="../categories/transport-logistics.html">Transport &amp; Logistics</a></li>
+              <li><a href="../categories/food-restaurants.html">Food &amp; Restaurants</a></li>
+              <li><a href="../categories/car-dealerships.html">Car Dealerships</a></li>
+              <li><a href="../categories/building-hardware.html">Building &amp; Hardware</a></li>
+              <li><a href="../categories/entertainment.html">Entertainment</a></li>
+              <li><a href="../categories/tourism-hospitality.html">Tourism &amp; Hospitality</a></li>
+              <li><a href="../categories/medical-pharmacies.html">Medical &amp; Pharmacies</a></li>
+              <li><a href="../categories/professional-services.html">Professional Services</a></li>
+              <li><a href="../categories/home-services.html">Home Services</a></li>
+              <li><a href="../categories/retail-shopping.html" class="active">Retail &amp; Shopping</a></li>
+              <li><a href="../categories/education-training.html">Education &amp; Training</a></li>
+              <li><a href="../categories/health-beauty.html">Health &amp; Beauty</a></li>
+              <li><a href="../index.html#categories">All Categories</a></li>
+            </ul>
+          </li>
+          <li><a href="../index.html#featured">Marketplace</a></li>
+          <li><a href="../index.html#how-it-works">How It Works</a></li>
+          <li><a href="../index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <button type="button" class="nav-install-btn" data-install-app hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Install App
+      </button>
+
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <div class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+      <ul>
+        <li><a href="../index.html#home" class="active mobile-nav-link">Home</a></li>
+        <li>
+          <button class="mobile-dropdown-trigger" id="mobile-cat-trigger" type="button" aria-expanded="false">
+            Categories
+            <svg class="nav-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="mobile-submenu" id="mobile-submenu">
+            <a href="../categories/transport-logistics.html" class="mobile-nav-link">Transport &amp; Logistics</a>
+            <a href="../categories/food-restaurants.html" class="mobile-nav-link">Food &amp; Restaurants</a>
+            <a href="../categories/car-dealerships.html" class="mobile-nav-link">Car Dealerships</a>
+            <a href="../categories/building-hardware.html" class="mobile-nav-link">Building &amp; Hardware</a>
+            <a href="../categories/entertainment.html" class="mobile-nav-link">Entertainment</a>
+            <a href="../categories/tourism-hospitality.html" class="mobile-nav-link">Tourism &amp; Hospitality</a>
+            <a href="../categories/medical-pharmacies.html" class="mobile-nav-link">Medical &amp; Pharmacies</a>
+            <a href="../categories/professional-services.html" class="mobile-nav-link">Professional Services</a>
+            <a href="../categories/home-services.html" class="mobile-nav-link">Home Services</a>
+            <a href="../categories/retail-shopping.html" class="mobile-nav-link active">Retail &amp; Shopping</a>
+            <a href="../categories/education-training.html" class="mobile-nav-link">Education &amp; Training</a>
+            <a href="../categories/health-beauty.html" class="mobile-nav-link">Health &amp; Beauty</a>
+            <a href="../index.html#categories" class="mobile-nav-link">All Categories</a>
+          </div>
+        </li>
+        <li><a href="../index.html#featured" class="mobile-nav-link">Marketplace</a></li>
+        <li><a href="../index.html#how-it-works" class="mobile-nav-link">How It Works</a></li>
+        <li><a href="../index.html#contact" class="mobile-nav-link">Contact</a></li>
+        <li><a href="#" class="mobile-nav-link mobile-install-btn" data-install-app hidden>Install App</a></li>
+      </ul>
+    </div>
+  </header>
+
+
+  <!-- ==================== CATEGORY HERO ==================== -->
+  <section class="hero category-hero" id="home">
+    <div class="hero-slides" aria-hidden="true">
+      <div class="hero-slide active">
+        <img class="hero-category-img" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1920&q=80" alt="" fetchpriority="high" decoding="async">
+      </div>
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <div class="hero-inner">
+        <div class="hero-eyebrow-row">
+          <span class="badge-pill"><span class="badge-dot" aria-hidden="true"></span>#1 Business Directory</span>
+          <span class="slide-category">
+            <span class="slide-category-line" aria-hidden="true"></span>
+            <span>Retail &amp; Shopping</span>
+          </span>
+        </div>
+
+        <h1>Shop Local, <span class="accent">Live Better</span></h1>
+        <p class="hero-sub">Malls, boutiques, grocery stores, electronics and everyday essentials from trusted local retailers.</p>
+
+        <form class="search-bar" id="hero-search-form" role="search" aria-label="Search businesses">
+          <div class="search-row-main">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+              </svg>
+              <label class="sr-only" for="hero-search">What are you looking for?</label>
+              <input type="search" id="hero-search" name="q" placeholder="What are you looking for?" autocomplete="off">
+            </div>
+            <div class="search-location service-select-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <label class="sr-only" for="hero-service">Select a service</label>
+              <select id="hero-service" name="service">
+                <option value="../index.html">All Services</option>
+                <option value="transport-logistics.html">Transport &amp; Logistics</option>
+                <option value="food-restaurants.html">Food &amp; Restaurants</option>
+                <option value="car-dealerships.html">Car Dealerships</option>
+                <option value="building-hardware.html">Building &amp; Hardware</option>
+                <option value="entertainment.html">Entertainment</option>
+                <option value="tourism-hospitality.html">Tourism &amp; Hospitality</option>
+                <option value="medical-pharmacies.html">Medical &amp; Pharmacies</option>
+                <option value="professional-services.html">Professional Services</option>
+                <option value="home-services.html">Home Services</option>
+                <option value="retail-shopping.html" selected>Retail &amp; Shopping</option>
+                <option value="education-training.html">Education &amp; Training</option>
+                <option value="health-beauty.html">Health &amp; Beauty</option>
+              </select>
+              <svg class="location-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <button type="submit" class="search-btn">
+              <span>Search</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+          <div class="search-row-location">
+            <div class="search-location">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <label class="sr-only" for="hero-location">Country</label>
+              <select id="hero-location" name="location">
+                <option value="Botswana" selected>Botswana</option>
+                <option value="South Africa">South Africa</option>
+                <option value="Zambia">Zambia</option>
+                <option value="Namibia">Namibia</option>
+                <option value="Zimbabwe">Zimbabwe</option>
+                <option value="">All Locations</option>
+              </select>
+              <svg class="location-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="search-location">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 21v-6h6v6"></path>
+              </svg>
+              <label class="sr-only" for="hero-city">City or Place</label>
+              <select id="hero-city" name="city">
+                <option value="">All Cities &amp; Places</option>
+              </select>
+              <svg class="location-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="search-location">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <label class="sr-only" for="hero-ward">Ward or Area</label>
+              <select id="hero-ward" name="ward">
+                <option value="">All Wards &amp; Areas</option>
+              </select>
+              <svg class="location-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+          </div>
+        </form>
+
+        <div class="popular-row" aria-label="Popular searches">
+          <span class="popular-label">Popular:</span>
+          <button type="button" class="tag-pill" data-search="Malls">Malls</button>
+          <button type="button" class="tag-pill" data-search="Groceries">Groceries</button>
+          <button type="button" class="tag-pill" data-search="Fashion">Fashion</button>
+          <button type="button" class="tag-pill" data-search="Electronics">Electronics</button>
+          <button type="button" class="tag-pill" data-search="Furniture">Furniture</button>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="hero-stats" aria-label="Category statistics">
+          <div class="stat-item"><div class="stat-value">423+</div><div class="stat-label">Listings</div></div>
+          <div class="stat-item"><div class="stat-value">12</div><div class="stat-label">Categories</div></div>
+          <div class="stat-item"><div class="stat-value">50+</div><div class="stat-label">Cities Covered</div></div>
+          <div class="stat-item"><div class="stat-value">4.8★</div><div class="stat-label">Avg. Rating</div></div>
+        </div>
+        <div class="hero-controls">
+          <a class="hero-back-link" href="../index.html#categories">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            All Categories
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CATEGORY LISTINGS ==================== -->
+  <section class="section-listings" id="listings">
+    <div class="container">
+      <div class="section-top-row">
+        <div class="section-top">
+          <p class="section-label">Featured Businesses</p>
+          <h2 class="section-heading">Top Rated Retail &amp; Shopping</h2>
+          <p class="section-sub">Find shops, malls and specialty stores offering quality products across Botswana.</p>
+        </div>
+        <a href="../index.html#categories" class="btn btn-outline btn-sm">All Categories</a>
+      </div>
+
+      <div class="filter-status" id="filter-status" role="status" aria-live="polite">
+        <span id="filter-status-text"></span>
+        <button type="button" class="filter-clear" id="filter-clear">Clear filters</button>
+      </div>
+      <div class="listings-empty" id="listings-empty">
+        <h3>No businesses found in <span id="empty-location"></span> yet</h3>
+        <p>We&rsquo;re growing across Southern Africa. Be the first to list your business or try another location.</p>
+        <a class="btn btn-primary btn-whatsapp" href="https://wa.me/26776500720?text=Hi%2C%20I%27d%20like%20to%20list%20my%20business%20in%20Streets%20Billboard." target="_blank" rel="noopener noreferrer">List Your Business</a>
+      </div>
+
+      <div class="listings-grid">
+
+        <article class="listing-card" data-country="Botswana" data-city="Gaborone" data-ward="Game City">
+          <div class="listing-media">
+            <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=300&fit=crop" alt="Game City Retail Centre — Retail &amp; Shopping" loading="lazy" decoding="async">
+            <span class="listing-badge">Featured</span>
+          </div>
+          <div class="listing-body">
+            <p class="listing-cat">Retail &amp; Shopping</p>
+            <h3 class="listing-name">Game City Retail Centre</h3>
+            <p class="listing-desc">Fashion, electronics, dining and everyday essentials</p>
+            <div class="listing-rating">
+              <div class="stars" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24" style="fill:#E3DAD2"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg></div>
+              <span class="rating-score">4.7</span>
+              <span class="rating-count">(512 reviews)</span>
+            </div>
+            <div class="listing-tags"><span class="listing-tag">Shopping Mall</span><span class="listing-tag">Fashion</span><span class="listing-tag">Electronics</span></div>
+            <p class="listing-address">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Game City Mall, Gaborone</span>
+            </p>
+            <div class="listing-footer">
+              <div class="listing-actions">
+                <a class="action-icon" href="tel:+26776500720" aria-label="Call Game City Retail Centre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12.81 19.79 19.79 0 0 1 1.08 4.16 2 2 0 0 1 3.06 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+                <a class="action-icon" href="https://wa.me/26776500720?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20Game%20City%20Retail%20Centre%20on%20Streets%20Billboard." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Game City Retail Centre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+                <a class="action-icon" href="#" aria-label="Visit website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+                <a class="action-icon" href="https://www.google.com/maps/search/?api=1&query=Game+City+Mall%2C+Gaborone+Botswana" target="_blank" rel="noopener noreferrer" aria-label="Get directions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 22 11 13 3 11"/></svg></a>
+              </div>
+              <a class="listing-more" href="#">Details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="listing-card" data-country="Botswana" data-city="Gaborone" data-ward="Main Mall">
+          <div class="listing-media">
+            <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=300&fit=crop" alt="Kalahari Fashion House — Retail &amp; Shopping" loading="lazy" decoding="async">
+            <span class="listing-badge">Featured</span>
+          </div>
+          <div class="listing-body">
+            <p class="listing-cat">Retail &amp; Shopping</p>
+            <h3 class="listing-name">Kalahari Fashion House</h3>
+            <p class="listing-desc">Contemporary African wear, shoes and accessories</p>
+            <div class="listing-rating">
+              <div class="stars" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24" style="fill:#E3DAD2"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg></div>
+              <span class="rating-score">4.8</span>
+              <span class="rating-count">(138 reviews)</span>
+            </div>
+            <div class="listing-tags"><span class="listing-tag">Fashion</span><span class="listing-tag">African Wear</span><span class="listing-tag">Accessories</span></div>
+            <p class="listing-address">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Main Mall, Shop 18, Gaborone</span>
+            </p>
+            <div class="listing-footer">
+              <div class="listing-actions">
+                <a class="action-icon" href="tel:+26776500720" aria-label="Call Kalahari Fashion House"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12.81 19.79 19.79 0 0 1 1.08 4.16 2 2 0 0 1 3.06 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+                <a class="action-icon" href="https://wa.me/26776500720?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20Kalahari%20Fashion%20House%20on%20Streets%20Billboard." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Kalahari Fashion House"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+                <a class="action-icon" href="#" aria-label="Visit website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+                <a class="action-icon" href="https://www.google.com/maps/search/?api=1&query=Main+Mall%2C+Shop+18%2C+Gaborone+Botswana" target="_blank" rel="noopener noreferrer" aria-label="Get directions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 22 11 13 3 11"/></svg></a>
+              </div>
+              <a class="listing-more" href="#">Details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="listing-card" data-country="Botswana" data-city="Francistown" data-ward="CBD">
+          <div class="listing-media">
+            <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400&h=300&fit=crop" alt="Francistown Home &amp; Decor — Retail &amp; Shopping" loading="lazy" decoding="async">
+            <span class="listing-badge">Featured</span>
+          </div>
+          <div class="listing-body">
+            <p class="listing-cat">Retail &amp; Shopping</p>
+            <h3 class="listing-name">Francistown Home &amp; Decor</h3>
+            <p class="listing-desc">Furniture, décor and household goods</p>
+            <div class="listing-rating">
+              <div class="stars" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg><svg viewBox="0 0 24 24" style="fill:#E3DAD2"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg></div>
+              <span class="rating-score">4.6</span>
+              <span class="rating-count">(76 reviews)</span>
+            </div>
+            <div class="listing-tags"><span class="listing-tag">Furniture</span><span class="listing-tag">Home Décor</span><span class="listing-tag">Appliances</span></div>
+            <p class="listing-address">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>CBD, Francistown</span>
+            </p>
+            <div class="listing-footer">
+              <div class="listing-actions">
+                <a class="action-icon" href="tel:+26776500720" aria-label="Call Francistown Home &amp; Decor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12.81 19.79 19.79 0 0 1 1.08 4.16 2 2 0 0 1 3.06 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+                <a class="action-icon" href="https://wa.me/26776500720?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20Francistown%20Home%20%26%20Decor%20on%20Streets%20Billboard." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Francistown Home &amp; Decor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+                <a class="action-icon" href="#" aria-label="Visit website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+                <a class="action-icon" href="https://www.google.com/maps/search/?api=1&query=CBD%2C+Francistown+Botswana" target="_blank" rel="noopener noreferrer" aria-label="Get directions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 22 11 13 3 11"/></svg></a>
+              </div>
+              <a class="listing-more" href="#">Details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== OTHER CATEGORIES ==================== -->
+  <section class="section-categories" id="categories">
+    <div class="container">
+      <div class="section-top centered">
+        <p class="section-label">Browse Categories</p>
+        <h2 class="section-heading">Explore Other Categories</h2>
+        <p class="section-sub">Discover businesses across Botswana. From transport to tourism, find everything you need in one place.</p>
+      </div>
+
+      <div class="category-grid">
+<a class="category-card" href="../categories/transport-logistics.html">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 4v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">Transport &amp; Logistics</h3>
+          <p class="cat-desc">Taxis, freight, vehicle rentals &amp; more</p>
+          <span class="cat-count">245 listings</span>
+        </a>
+
+<a class="category-card" href="../categories/food-restaurants.html">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">Food &amp; Restaurants</h3>
+          <p class="cat-desc">Restaurants, catering &amp; food services</p>
+          <span class="cat-count">312 listings</span>
+        </a>
+
+<a class="category-card" href="../categories/car-dealerships.html">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 16H9m10 0h3l-1.4-5.6A2 2 0 0 0 18.66 9H5.34a2 2 0 0 0-1.94 1.4L2 16h3"/><circle cx="7.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M5 9l1.5-4.5h11L19 9"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">Car Dealerships</h3>
+          <p class="cat-desc">New &amp; used vehicles, auto services</p>
+          <span class="cat-count">87 listings</span>
+        </a>
+
+<a class="category-card" href="../categories/building-hardware.html">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 20h20"/><path d="M5 20V8.5L12 4l7 4.5V20"/><path d="M9 20v-6h6v6"/><path d="M9 10h.01M15 10h.01" stroke-width="2"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">Building &amp; Hardware</h3>
+          <p class="cat-desc">Construction materials &amp; supplies</p>
+          <span class="cat-count">156 listings</span>
+        </a>
+
+<a class="category-card" href="../categories/entertainment.html">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">Entertainment</h3>
+          <p class="cat-desc">Events, venues &amp; leisure activities</p>
+          <span class="cat-count">98 listings</span>
+        </a>
+
+<a class="category-card" href="../categories/tourism-hospitality.html">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v8"/><path d="M4.5 9.5C4.5 6 7.5 4 12 4s7.5 2 7.5 5.5c0 2-1 3.5-3 4.5l-1.5 4h-6L7.5 14c-2-1-3-2.5-3-4.5z"/><path d="M9 22h6"/><path d="M10 18v4M14 18v4"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">Tourism &amp; Hospitality</h3>
+          <p class="cat-desc">Hotels, lodges &amp; travel services</p>
+          <span class="cat-count">203 listings</span>
+        </a>
+
+<a class="category-card" href="../categories/medical-pharmacies.html">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><path d="M9 3h6v6H9z"/><path d="M12 13v4M10 15h4"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">Medical &amp; Pharmacies</h3>
+          <p class="cat-desc">Healthcare services &amp; medical supplies</p>
+          <span class="cat-count">134 listings</span>
+        </a>
+
+<a class="category-card" href="../categories/professional-services.html">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="7" width="20" height="13" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 12h20"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">Professional Services</h3>
+          <p class="cat-desc">Legal, financial &amp; business services</p>
+          <span class="cat-count">178 listings</span>
+        </a>
+
+<a class="category-card" href="../categories/home-services.html">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.2-3.2a6 6 0 0 1-7.8 7.8l-6.1 6.1a2.1 2.1 0 0 1-3-3l6.1-6.1a6 6 0 0 1 7.8-7.8l-3.2 3.2z"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">Home Services</h3>
+          <p class="cat-desc">Plumbers, electricians &amp; repairs</p>
+          <span class="cat-count">267 listings</span>
+        </a>
+
+<a class="category-card" href="../categories/education-training.html">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 0 2.5 2 6 2s6-2 6-2v-5"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">Education &amp; Training</h3>
+          <p class="cat-desc">Schools, colleges &amp; training centers</p>
+          <span class="cat-count">89 listings</span>
+        </a>
+
+<a class="category-card" href="../categories/health-beauty.html">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.8 8.6a4.5 4.5 0 0 0-7.8-3L12 6.6l-1-1a4.5 4.5 0 0 0-7.8 3c-.6 2 .1 4.2 1.8 5.8L12 21l7-6.6c1.7-1.6 2.4-3.8 1.8-5.8z"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">Health &amp; Beauty</h3>
+          <p class="cat-desc">Salons, spas &amp; wellness centers</p>
+          <span class="cat-count">195 listings</span>
+        </a>
+
+        <a class="category-card cat-all-card" href="../index.html#categories">
+          <div class="cat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+          </div>
+          <h3 class="cat-name">All 12 Categories</h3>
+          <p class="cat-desc">Browse every service and business on Streets Billboard</p>
+          <span class="cat-count">2,500+ listings</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GET LISTED CTA ==================== -->
+  <section class="section-cta" id="how-it-works">
+    <div class="container">
+      <div class="cta-layout">
+        <div class="cta-copy">
+          <p class="section-label">List Your Business</p>
+          <h2 class="cta-heading">Get Your Business Listed</h2>
+          <p class="cta-text">Contact us to have your business professionally listed on Streets Billboard. We handle everything for you.</p>
+          <ul class="cta-list">
+            <li>
+              <span class="cta-list-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Professional listing managed by our team</span>
+            </li>
+            <li>
+              <span class="cta-list-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Reach thousands of potential customers</span>
+            </li>
+            <li>
+              <span class="cta-list-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>Verified business badge included</span>
+            </li>
+            <li>
+              <span class="cta-list-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span>24/7 visibility for your business</span>
+            </li>
+          </ul>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-whatsapp" href="https://wa.me/26776500720?text=Hi%2C%20I%27d%20like%20to%20list%20my%20Retail%20%26%20Shopping%20business%20on%20Streets%20Billboard." target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              Contact Us on WhatsApp
+            </a>
+            <a class="btn btn-ghost-light" href="../index.html#pricing">Learn More</a>
+          </div>
+        </div>
+
+        <aside class="cta-panel" aria-label="Streets Billboard highlights">
+          <div class="cta-panel-brand">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <div>
+              <div class="cta-panel-brand-name">Streets Billboard</div>
+              <div class="cta-panel-brand-sub">Botswana&rsquo;s Business Directory</div>
+            </div>
+          </div>
+          <div class="cta-stats">
+            <div class="cta-stat">
+              <span class="cta-stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </span>
+              <div>
+                <div class="cta-stat-value">2,500+ Businesses</div>
+                <div class="cta-stat-label">Listed and discoverable nationwide</div>
+              </div>
+            </div>
+            <div class="cta-stat">
+              <span class="cta-stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              </span>
+              <div>
+                <div class="cta-stat-value">&#10003; Verified</div>
+                <div class="cta-stat-label">Trust badges on every verified listing</div>
+              </div>
+            </div>
+            <div class="cta-stat">
+              <span class="cta-stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.87 6.1 20.98l1.13-6.58L2.45 9.74l6.6-.96L12 2.8z"/></svg>
+              </span>
+              <div>
+                <div class="cta-stat-value">&#9733; 4.8 Rating</div>
+                <div class="cta-stat-label">Average customer rating across Botswana</div>
+              </div>
+            </div>
+          </div>
+          <div class="cta-panel-note">
+            <strong>Ready in minutes.</strong> Send us your business details and our team will create, verify, and publish your listing for you.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer" id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="../index.html#home" aria-label="Streets Billboard home">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span class="brand-name">Streets Billboard</span>
+          </a>
+          <p class="footer-tagline">Your nation&rsquo;s directory. Connect, discover, and grow with the leading business platform.</p>
+          <ul class="footer-contact">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+              <a href="mailto:info@streetsbillboard.com">info@streetsbillboard.com</a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12.81 19.79 19.79 0 0 1 1.08 4.16 2 2 0 0 1 3.06 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <a href="tel:+26776500720">+267 76 500 720</a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <a href="https://wa.me/26776500720?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20Streets%20Billboard." target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Gaborone, Botswana</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <ul class="footer-links">
+            <li><a href="../categories/transport-logistics.html">Transport &amp; Logistics</a></li>
+            <li><a href="../categories/food-restaurants.html">Food &amp; Restaurants</a></li>
+            <li><a href="../categories/car-dealerships.html">Car Dealerships</a></li>
+            <li><a href="../categories/building-hardware.html">Building &amp; Hardware</a></li>
+            <li><a href="../categories/entertainment.html">Entertainment</a></li>
+            <li><a href="../categories/tourism-hospitality.html">Tourism &amp; Hospitality</a></li>
+            <li><a href="../categories/medical-pharmacies.html">Medical &amp; Pharmacies</a></li>
+            <li><a href="../categories/professional-services.html">Professional Services</a></li>
+            <li><a href="../categories/home-services.html">Home Services</a></li>
+            <li><a href="../categories/retail-shopping.html">Retail &amp; Shopping</a></li>
+            <li><a href="../categories/education-training.html">Education &amp; Training</a></li>
+            <li><a href="../categories/health-beauty.html">Health &amp; Beauty</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul class="footer-links">
+            <li><a href="../index.html#home">About Us</a></li>
+            <li><a href="../index.html#how-it-works">How It Works</a></li>
+            <li><a href="../index.html#pricing">Pricing</a></li>
+            <li><a href="../index.html#contact">Contact</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul class="footer-links">
+            <li><a href="#">Help Center</a></li>
+            <li><a href="../index.html#how-it-works">List Your Business</a></li>
+            <li><a href="../index.html#featured">Advertising</a></li>
+            <li><a href="#" data-install-app>Install App</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">&copy; 2026 Streets Billboard. All rights reserved.</p>
+        <div class="footer-socials" aria-label="Social media">
+          <a class="social-link" href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a class="social-link" href="#" aria-label="Twitter / X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a class="social-link" href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+          <a class="social-link" href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+    <script src="../assets/pwa.js" defer></script>
+  <script src="../assets/category.js"></script>
+</body>
+</html>
