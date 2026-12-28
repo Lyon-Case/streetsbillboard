@@ -34,13 +34,13 @@
     },
     {
       "src": "assets/logo-icon.svg",
-      "sizes": "392.81x79.39",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
       "src": "assets/logo-words.svg",
-      "sizes": "392.81x79.39",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }

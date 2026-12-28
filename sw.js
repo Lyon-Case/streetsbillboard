@@ -1,9 +1,10 @@
 /* Streets Billboard — Service Worker (offline app shell + runtime cache) */
-const CACHE_NAME = 'streets-billboard-v2';
+const CACHE_NAME = 'streets-billboard-v3';
 
 const APP_SHELL = [
   './',
   './index.html',
+  './favicon.ico',
   './home.html',
   './marketplace.html',
   './how-it-works.html',
