@@ -33,8 +33,14 @@
       "purpose": "maskable"
     },
     {
-      "src": "icons/icon.svg",
-      "sizes": "any",
+      "src": "assets/logo-icon.svg",
+      "sizes": "392.81x79.39",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/logo-words.svg",
+      "sizes": "392.81x79.39",
       "type": "image/svg+xml",
       "purpose": "any"
     }
