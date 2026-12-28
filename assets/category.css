@@ -1256,6 +1256,8 @@
       flex-wrap: wrap;
     }
     .footer-copy { font-size: 14px; color: rgba(255,255,255,0.52); line-height: 1.7; }
+    .footer-copy a { color: rgba(255,255,255,0.85); text-decoration: underline; }
+    .footer-copy a:hover { color: #FFFFFF; }
     .footer-socials { display: flex; align-items: center; gap: 10px; }
     .social-link {
       width: 40px; height: 40px;
@@ -1321,12 +1323,13 @@
       .hero-bottom { gap: 24px; padding-top: 24px; }
       .hero-controls { flex-wrap: wrap; gap: 16px; }
       .hero-arrows { margin-left: 0; }
-      .listings-grid { grid-template-columns: 1fr; }
-      .category-grid { gap: 14px; }
-      .category-card { padding: 20px 16px; min-height: 152px; }
+      .listings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .category-card { padding: 16px; min-height: 140px; }
       .cat-name { font-size: 16px; }
       .section-top-row { flex-direction: column; align-items: flex-start; }
-      .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+      .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
       .footer-brand { grid-column: span 1; }
       .footer-bottom { flex-direction: column; align-items: flex-start; }
       .cta-panel { padding: 24px; }
