@@ -1324,9 +1324,10 @@
       .hero-controls { flex-wrap: wrap; gap: 16px; }
       .hero-arrows { margin-left: 0; }
       .listings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .listing-card .listing-body { padding: 14px; }
       .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-      .category-card { padding: 16px; min-height: 140px; }
+      .category-card { padding: 14px; min-height: 120px; }
       .cat-name { font-size: 16px; }
       .section-top-row { flex-direction: column; align-items: flex-start; }
       .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
