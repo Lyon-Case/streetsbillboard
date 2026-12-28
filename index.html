@@ -1344,15 +1344,21 @@
       .hero-bottom { gap: 24px; padding-top: 24px; }
       .hero-controls { flex-wrap: wrap; gap: 16px; }
       .hero-arrows { margin-left: 0; }
-      .listings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .listing-card .listing-body { padding: 14px; }
-      .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .listings-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+      .listing-card .listing-body { padding: 12px; gap: 8px; }
+      .listing-card .listing-desc { display: none; }
+      .listing-card .listing-name { font-size: 16px; }
+      .pricing-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+      .category-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
       .category-card { padding: 14px; min-height: 120px; }
       .cat-name { font-size: 16px; }
+      .cat-desc { display: none; }
       .section-top-row { flex-direction: column; align-items: flex-start; }
-      .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
-      .footer-brand { grid-column: span 1; }
+      .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; }
+      .footer-brand { grid-column: 1 / -1; }
+      .footer-col h4 { font-size: 14px; margin-bottom: 12px; }
+      .footer-links { gap: 8px; }
+      .footer-links a { font-size: 13px; line-height: 1.45; }
       .footer-bottom { flex-direction: column; align-items: flex-start; }
       .cta-panel { padding: 24px; }
       .cta-actions .btn { width: 100%; }
@@ -1409,20 +1415,111 @@
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
     .pwa-toast.visible { opacity: 1; transform: translate(-50%, 0); }
+    /* ===========================
+       COMPACT CARDS + DETAIL MODAL
+    ============================ */
+    .listing-card, .pricing-card { cursor: pointer; }
+    .listing-card:focus-visible, .pricing-card:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+    .listing-card .listing-tags,
+    .listing-card .listing-address,
+    .listing-card .listing-actions,
+    .listing-card .rating-count { display: none; }
+    .listing-card .listing-footer { justify-content: flex-start; padding-top: 10px; margin-top: auto; }
+    .pricing-card .plan-features,
+    .pricing-card > .btn { display: none; }
+    .pricing-card .plan-desc { min-height: 0; margin-bottom: 18px; }
+    .pricing-card .plan-price { margin-bottom: 6px; padding-bottom: 16px; }
+    .pricing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+    .card-more {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; color: var(--orange);
+      margin-top: auto; padding-top: 10px;
+      transition: gap var(--transition);
+    }
+    .card-more svg { width: 16px; height: 16px; }
+    .pricing-card:hover .card-more { gap: 10px; }
+
+    body.sb-modal-open { overflow: hidden; }
+    .sb-modal {
+      position: fixed; inset: 0; z-index: 3000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: rgba(13,13,13,0.62);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .sb-modal.open { opacity: 1; visibility: visible; }
+    .sb-modal-box {
+      position: relative;
+      width: 100%; max-width: 540px;
+      max-height: min(88vh, 740px);
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 22px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.32);
+      transform: translateY(14px) scale(0.98);
+      transition: transform 0.22s ease;
+    }
+    .sb-modal.open .sb-modal-box { transform: translateY(0) scale(1); }
+    .sb-modal-close {
+      position: absolute; top: 12px; right: 12px;
+      width: 38px; height: 38px; border-radius: 50%;
+      border: none; background: rgba(255,255,255,0.94);
+      color: var(--ink); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+      z-index: 3;
+      transition: background var(--transition), color var(--transition);
+    }
+    .sb-modal-close:hover { background: var(--orange); color: #fff; }
+    .sb-modal-close svg { width: 18px; height: 18px; }
+    .sb-modal-media { position: relative; aspect-ratio: 16 / 9; background: #eee; }
+    .sb-modal-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sb-modal-body { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 12px; }
+    .sb-modal-title { font-size: 24px; line-height: 1.25; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+    .sb-modal-desc { font-size: 15px; line-height: 1.7; color: #666; }
+    .sb-modal-body .listing-rating { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sb-modal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sb-modal-address { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.6; color: #555; }
+    .sb-modal-address svg { width: 16px; height: 16px; color: var(--orange); flex-shrink: 0; margin-top: 2px; }
+    .sb-modal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .sb-modal-action {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 15px; border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #fff; color: var(--ink);
+      font-size: 13px; font-weight: 600; text-decoration: none;
+      transition: all var(--transition);
+    }
+    .sb-modal-action svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .sb-modal-action:hover { border-color: #F2DACA; background: #FFF8F3; color: var(--orange); }
+    .sb-modal-action.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .sb-modal-action.primary:hover { background: #e0660f; border-color: #e0660f; color: #fff; }
+    .sb-modal-pricing .plan-features { display: flex; margin-bottom: 22px; }
+    .sb-modal-pricing .plan-price { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid #EFEAE6; }
+    .sb-modal-cta { width: 100%; justify-content: center; }
+    @media (max-width: 680px) {
+      .sb-modal { padding: 12px; align-items: flex-end; }
+      .sb-modal-box { max-height: 90vh; border-radius: 20px; }
+      .sb-modal-body { padding: 18px 18px 22px; }
+      .sb-modal-title { font-size: 21px; }
+      .sb-modal-action { flex: 1 1 calc(50% - 5px); justify-content: center; }
+    }
   </style>
 </head>
 <body>
   <!-- ==================== HEADER ==================== -->
   <header class="site-header" id="site-header">
     <div class="nav-bar">
-      <a class="brand" href="#home" aria-label="Streets Billboard home">
+      <a class="brand" href="home.html" aria-label="Streets Billboard home">
         <span class="brand-mark" aria-hidden="true"><img src="assets/logo-icon.svg" alt="" style="height:42px; width:auto; display:block;"></span>
         <span class="brand-name">Streets Billboard</span>
       </a>
 
       <nav class="main-nav" aria-label="Primary navigation">
         <ul class="nav-links">
-          <li><a href="#home" class="active">Home</a></li>
+          <li><a href="home.html" class="active">Home</a></li>
           <li class="has-dropdown" id="categories-dropdown">
             <button class="nav-trigger" type="button" aria-expanded="false" aria-haspopup="true" id="categories-trigger">
               Categories
@@ -1441,12 +1538,12 @@
               <li><a href="categories/retail-shopping.html">Retail &amp; Shopping</a></li>
               <li><a href="categories/education-training.html">Education &amp; Training</a></li>
               <li><a href="categories/health-beauty.html">Health &amp; Beauty</a></li>
-              <li><a href="#categories">All Categories</a></li>
+              <li><a href="all-categories.html">All Categories</a></li>
             </ul>
           </li>
-          <li><a href="#featured">Marketplace</a></li>
-          <li><a href="#how-it-works">How It Works</a></li>
-          <li><a href="#contact">Contact</a></li>
+          <li><a href="marketplace.html">Marketplace</a></li>
+          <li><a href="how-it-works.html">How It Works</a></li>
+          <li><a href="contact.html">Contact</a></li>
         </ul>
       </nav>
 
@@ -1461,7 +1558,7 @@
 
     <div class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
       <ul>
-        <li><a href="#home" class="active mobile-nav-link">Home</a></li>
+        <li><a href="home.html" class="active mobile-nav-link">Home</a></li>
         <li>
           <button class="mobile-dropdown-trigger" id="mobile-cat-trigger" type="button" aria-expanded="false">
             Categories
@@ -1480,12 +1577,12 @@
             <a href="categories/retail-shopping.html" class="mobile-nav-link">Retail &amp; Shopping</a>
             <a href="categories/education-training.html" class="mobile-nav-link">Education &amp; Training</a>
             <a href="categories/health-beauty.html" class="mobile-nav-link">Health &amp; Beauty</a>
-            <a href="#categories" class="mobile-nav-link">All Categories</a>
+            <a href="all-categories.html" class="mobile-nav-link">All Categories</a>
           </div>
         </li>
-        <li><a href="#featured" class="mobile-nav-link">Marketplace</a></li>
-        <li><a href="#how-it-works" class="mobile-nav-link">How It Works</a></li>
-        <li><a href="#contact" class="mobile-nav-link">Contact</a></li>
+        <li><a href="marketplace.html" class="mobile-nav-link">Marketplace</a></li>
+        <li><a href="how-it-works.html" class="mobile-nav-link">How It Works</a></li>
+        <li><a href="contact.html" class="mobile-nav-link">Contact</a></li>
         <li><a href="#" class="mobile-nav-link mobile-install-btn" data-install-app hidden aria-label="Install App"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></a></li>
       </ul>
     </div>
@@ -1662,7 +1759,7 @@
           <h2 class="section-heading">Featured Promotions</h2>
           <p class="section-sub">Discover exclusive deals and offers from our trusted partners</p>
         </div>
-        <a href="#contact" class="btn btn-outline btn-sm">Advertise with us</a>
+        <a href="contact.html" class="btn btn-outline btn-sm">Advertise with us</a>
       </div>
 
       <div class="promo-grid">
@@ -1912,7 +2009,7 @@
           <h2 class="section-heading">Top Rated in Botswana</h2>
           <p class="section-sub">Discover highly-rated businesses trusted by thousands of customers across the nation.</p>
         </div>
-        <a href="#categories" class="btn btn-outline btn-sm">View All Listings</a>
+        <a href="all-categories.html" class="btn btn-outline btn-sm">View All Listings</a>
       </div>
 
       <div class="filter-status" id="filter-status" role="status" aria-live="polite">
@@ -2572,7 +2669,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
               Contact Us on WhatsApp
             </a>
-            <a class="btn btn-ghost-light" href="#pricing">Learn More</a>
+            <a class="btn btn-ghost-light" href="marketplace.html#pricing">Learn More</a>
           </div>
         </div>
 
@@ -2626,7 +2723,7 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a class="brand" href="#home" aria-label="Streets Billboard home">
+          <a class="brand" href="home.html" aria-label="Streets Billboard home">
             <span class="brand-mark" aria-hidden="true"><img src="assets/logo-icon.svg" alt="" style="height:42px; width:auto; display:block;"></span>
             <span class="brand-name">Streets Billboard</span>
           </a>
@@ -2665,10 +2762,10 @@
         <div class="footer-col">
           <h4>Company</h4>
           <ul class="footer-links">
-            <li><a href="#home">About Us</a></li>
-            <li><a href="#how-it-works">How It Works</a></li>
-            <li><a href="#pricing">Pricing</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><a href="home.html">About Us</a></li>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="marketplace.html#pricing">Pricing</a></li>
+            <li><a href="contact.html">Contact</a></li>
             <li><a href="#">Careers</a></li>
           </ul>
         </div>
@@ -2677,8 +2774,8 @@
           <h4>Support</h4>
           <ul class="footer-links">
             <li><a href="#">Help Center</a></li>
-            <li><a href="#how-it-works">List Your Business</a></li>
-            <li><a href="#featured">Advertising</a></li>
+            <li><a href="how-it-works.html">List Your Business</a></li>
+            <li><a href="marketplace.html">Advertising</a></li>
             <li><a href="#" data-install-app>Install App</a></li>
             <li><a href="#">Terms of Service</a></li>
             <li><a href="#">Privacy Policy</a></li>
@@ -3000,6 +3097,145 @@
       labelMonthly?.addEventListener('click', () => { annual = false; renderBilling(); });
       labelAnnual?.addEventListener('click', () => { annual = true; renderBilling(); });
       renderBilling();
+
+      /* ---------- Card detail modal (compact cards open full info) ---------- */
+      const sbModal = document.createElement('div');
+      sbModal.className = 'sb-modal';
+      sbModal.id = 'sb-detail-modal';
+      sbModal.setAttribute('role', 'dialog');
+      sbModal.setAttribute('aria-modal', 'true');
+      sbModal.setAttribute('aria-hidden', 'true');
+      sbModal.setAttribute('aria-label', 'Details');
+      sbModal.innerHTML = '<div class="sb-modal-box" role="document">' +
+        '<button type="button" class="sb-modal-close" aria-label="Close details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
+        '<div class="sb-modal-content"></div>' +
+      '</div>';
+      document.body.appendChild(sbModal);
+      const sbModalContent = sbModal.querySelector('.sb-modal-content');
+      const sbModalClose = sbModal.querySelector('.sb-modal-close');
+      let sbModalLastFocus = null;
+
+      function sbEsc(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function sbOpenModal(html) {
+        sbModalContent.innerHTML = html;
+        sbModalLastFocus = document.activeElement;
+        sbModal.classList.add('open');
+        sbModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('sb-modal-open');
+        window.setTimeout(() => sbModalClose.focus(), 30);
+      }
+      function sbCloseModal() {
+        sbModal.classList.remove('open');
+        sbModal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('sb-modal-open');
+        if (sbModalLastFocus && typeof sbModalLastFocus.focus === 'function') sbModalLastFocus.focus();
+      }
+      sbModalClose.addEventListener('click', sbCloseModal);
+      sbModal.addEventListener('click', (e) => { if (e.target === sbModal) sbCloseModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sbModal.classList.contains('open')) sbCloseModal(); });
+
+      function sbOpenListing(card) {
+        const img = card.querySelector('.listing-media img');
+        const badge = card.querySelector('.listing-badge');
+        const cat = card.querySelector('.listing-cat');
+        const name = card.querySelector('.listing-name');
+        const desc = card.querySelector('.listing-desc');
+        const rating = card.querySelector('.listing-rating');
+        const tags = Array.from(card.querySelectorAll('.listing-tag'));
+        const address = card.querySelector('.listing-address');
+        const actions = Array.from(card.querySelectorAll('.listing-actions a'));
+        let html = '';
+        if (img) {
+          html += '<div class="sb-modal-media"><img src="' + sbEsc(img.getAttribute('src')) + '" alt="' + sbEsc(img.getAttribute('alt') || '') + '">' +
+            (badge ? '<span class="listing-badge">' + sbEsc(badge.textContent.trim()) + '</span>' : '') + '</div>';
+        }
+        html += '<div class="sb-modal-body">';
+        if (cat) html += '<p class="listing-cat">' + sbEsc(cat.textContent.trim()) + '</p>';
+        if (name) html += '<h3 class="sb-modal-title">' + sbEsc(name.textContent.trim()) + '</h3>';
+        if (desc) html += '<p class="sb-modal-desc">' + sbEsc(desc.textContent.trim()) + '</p>';
+        if (rating) html += '<div class="listing-rating">' + rating.innerHTML + '</div>';
+        if (tags.length) html += '<div class="sb-modal-tags">' + tags.map(t => '<span class="listing-tag">' + sbEsc(t.textContent.trim()) + '</span>').join('') + '</div>';
+        if (address) html += '<p class="sb-modal-address">' + address.innerHTML + '</p>';
+        if (actions.length) {
+          html += '<div class="sb-modal-actions">';
+          actions.forEach(a => {
+            const href = a.getAttribute('href') || '#';
+            let label = 'Website';
+            let primary = false;
+            if (href.indexOf('tel:') === 0) label = 'Call';
+            else if (href.indexOf('wa.me') !== -1) { label = 'WhatsApp'; primary = true; }
+            else if (href.indexOf('google.com/maps') !== -1) label = 'Directions';
+            const icon = a.querySelector('svg');
+            html += '<a class="sb-modal-action' + (primary ? ' primary' : '') + '" href="' + sbEsc(href) + '"' + (a.getAttribute('target') ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+              (icon ? icon.outerHTML : '') + '<span>' + label + '</span></a>';
+          });
+          html += '</div>';
+        }
+        html += '</div>';
+        sbOpenModal(html);
+      }
+
+      function sbOpenPricing(card) {
+        const name = card.querySelector('.plan-name');
+        const desc = card.querySelector('.plan-desc');
+        const amount = card.querySelector('.price-amount');
+        const period = card.querySelector('.price-period');
+        const features = card.querySelector('.plan-features');
+        const btn = card.querySelector('.btn');
+        let html = '<div class="sb-modal-body sb-modal-pricing">';
+        if (name) html += '<h3 class="sb-modal-title">' + sbEsc(name.textContent.trim()) + '</h3>';
+        if (desc) html += '<p class="sb-modal-desc">' + sbEsc(desc.textContent.trim()) + '</p>';
+        if (amount) html += '<div class="plan-price"><span class="price-amount">' + sbEsc(amount.textContent.trim()) + '</span><span class="price-period">' + sbEsc(period ? period.textContent.trim() : '') + '</span></div>';
+        if (features) html += features.outerHTML;
+        if (btn) html += '<a class="btn btn-primary sb-modal-cta" href="' + sbEsc(btn.getAttribute('href') || '#') + '" target="_blank" rel="noopener noreferrer">' + sbEsc(btn.textContent.trim()) + '</a>';
+        html += '</div>';
+        sbOpenModal(html);
+      }
+
+      document.querySelectorAll('.listing-card').forEach(card => {
+        if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        const nm = card.querySelector('.listing-name');
+        card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Business') + ' - view details');
+        card.addEventListener('click', (e) => {
+          const link = e.target.closest('a');
+          if (link) {
+            if (link.classList.contains('listing-more')) {
+              e.preventDefault();
+              sbOpenListing(card);
+            }
+            return;
+          }
+          sbOpenListing(card);
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.target !== card) return;
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sbOpenListing(card); }
+        });
+      });
+
+      document.querySelectorAll('.pricing-card').forEach(card => {
+        if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        const nm = card.querySelector('.plan-name');
+        card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Plan') + ' - view plan details');
+        if (!card.querySelector('.card-more')) {
+          const more = document.createElement('span');
+          more.className = 'card-more';
+          more.innerHTML = 'View details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
+          card.appendChild(more);
+        }
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          sbOpenPricing(card);
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.target !== card) return;
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sbOpenPricing(card); }
+        });
+      });
     })();
   </script>
 </body>

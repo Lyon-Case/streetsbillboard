@@ -205,4 +205,142 @@
       document.getElementById('hero-search-form')?.requestSubmit();
     });
   });
+      /* ---------- Card detail modal (compact cards open full info) ---------- */
+      const sbModal = document.createElement('div');
+      sbModal.className = 'sb-modal';
+      sbModal.id = 'sb-detail-modal';
+      sbModal.setAttribute('role', 'dialog');
+      sbModal.setAttribute('aria-modal', 'true');
+      sbModal.setAttribute('aria-hidden', 'true');
+      sbModal.setAttribute('aria-label', 'Details');
+      sbModal.innerHTML = '<div class="sb-modal-box" role="document">' +
+        '<button type="button" class="sb-modal-close" aria-label="Close details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
+        '<div class="sb-modal-content"></div>' +
+      '</div>';
+      document.body.appendChild(sbModal);
+      const sbModalContent = sbModal.querySelector('.sb-modal-content');
+      const sbModalClose = sbModal.querySelector('.sb-modal-close');
+      let sbModalLastFocus = null;
+
+      function sbEsc(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function sbOpenModal(html) {
+        sbModalContent.innerHTML = html;
+        sbModalLastFocus = document.activeElement;
+        sbModal.classList.add('open');
+        sbModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('sb-modal-open');
+        window.setTimeout(() => sbModalClose.focus(), 30);
+      }
+      function sbCloseModal() {
+        sbModal.classList.remove('open');
+        sbModal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('sb-modal-open');
+        if (sbModalLastFocus && typeof sbModalLastFocus.focus === 'function') sbModalLastFocus.focus();
+      }
+      sbModalClose.addEventListener('click', sbCloseModal);
+      sbModal.addEventListener('click', (e) => { if (e.target === sbModal) sbCloseModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sbModal.classList.contains('open')) sbCloseModal(); });
+
+      function sbOpenListing(card) {
+        const img = card.querySelector('.listing-media img');
+        const badge = card.querySelector('.listing-badge');
+        const cat = card.querySelector('.listing-cat');
+        const name = card.querySelector('.listing-name');
+        const desc = card.querySelector('.listing-desc');
+        const rating = card.querySelector('.listing-rating');
+        const tags = Array.from(card.querySelectorAll('.listing-tag'));
+        const address = card.querySelector('.listing-address');
+        const actions = Array.from(card.querySelectorAll('.listing-actions a'));
+        let html = '';
+        if (img) {
+          html += '<div class="sb-modal-media"><img src="' + sbEsc(img.getAttribute('src')) + '" alt="' + sbEsc(img.getAttribute('alt') || '') + '">' +
+            (badge ? '<span class="listing-badge">' + sbEsc(badge.textContent.trim()) + '</span>' : '') + '</div>';
+        }
+        html += '<div class="sb-modal-body">';
+        if (cat) html += '<p class="listing-cat">' + sbEsc(cat.textContent.trim()) + '</p>';
+        if (name) html += '<h3 class="sb-modal-title">' + sbEsc(name.textContent.trim()) + '</h3>';
+        if (desc) html += '<p class="sb-modal-desc">' + sbEsc(desc.textContent.trim()) + '</p>';
+        if (rating) html += '<div class="listing-rating">' + rating.innerHTML + '</div>';
+        if (tags.length) html += '<div class="sb-modal-tags">' + tags.map(t => '<span class="listing-tag">' + sbEsc(t.textContent.trim()) + '</span>').join('') + '</div>';
+        if (address) html += '<p class="sb-modal-address">' + address.innerHTML + '</p>';
+        if (actions.length) {
+          html += '<div class="sb-modal-actions">';
+          actions.forEach(a => {
+            const href = a.getAttribute('href') || '#';
+            let label = 'Website';
+            let primary = false;
+            if (href.indexOf('tel:') === 0) label = 'Call';
+            else if (href.indexOf('wa.me') !== -1) { label = 'WhatsApp'; primary = true; }
+            else if (href.indexOf('google.com/maps') !== -1) label = 'Directions';
+            const icon = a.querySelector('svg');
+            html += '<a class="sb-modal-action' + (primary ? ' primary' : '') + '" href="' + sbEsc(href) + '"' + (a.getAttribute('target') ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+              (icon ? icon.outerHTML : '') + '<span>' + label + '</span></a>';
+          });
+          html += '</div>';
+        }
+        html += '</div>';
+        sbOpenModal(html);
+      }
+
+      function sbOpenPricing(card) {
+        const name = card.querySelector('.plan-name');
+        const desc = card.querySelector('.plan-desc');
+        const amount = card.querySelector('.price-amount');
+        const period = card.querySelector('.price-period');
+        const features = card.querySelector('.plan-features');
+        const btn = card.querySelector('.btn');
+        let html = '<div class="sb-modal-body sb-modal-pricing">';
+        if (name) html += '<h3 class="sb-modal-title">' + sbEsc(name.textContent.trim()) + '</h3>';
+        if (desc) html += '<p class="sb-modal-desc">' + sbEsc(desc.textContent.trim()) + '</p>';
+        if (amount) html += '<div class="plan-price"><span class="price-amount">' + sbEsc(amount.textContent.trim()) + '</span><span class="price-period">' + sbEsc(period ? period.textContent.trim() : '') + '</span></div>';
+        if (features) html += features.outerHTML;
+        if (btn) html += '<a class="btn btn-primary sb-modal-cta" href="' + sbEsc(btn.getAttribute('href') || '#') + '" target="_blank" rel="noopener noreferrer">' + sbEsc(btn.textContent.trim()) + '</a>';
+        html += '</div>';
+        sbOpenModal(html);
+      }
+
+      document.querySelectorAll('.listing-card').forEach(card => {
+        if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        const nm = card.querySelector('.listing-name');
+        card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Business') + ' - view details');
+        card.addEventListener('click', (e) => {
+          const link = e.target.closest('a');
+          if (link) {
+            if (link.classList.contains('listing-more')) {
+              e.preventDefault();
+              sbOpenListing(card);
+            }
+            return;
+          }
+          sbOpenListing(card);
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.target !== card) return;
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sbOpenListing(card); }
+        });
+      });
+
+      document.querySelectorAll('.pricing-card').forEach(card => {
+        if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        const nm = card.querySelector('.plan-name');
+        card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Plan') + ' - view plan details');
+        if (!card.querySelector('.card-more')) {
+          const more = document.createElement('span');
+          more.className = 'card-more';
+          more.innerHTML = 'View details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
+          card.appendChild(more);
+        }
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          sbOpenPricing(card);
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.target !== card) return;
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sbOpenPricing(card); }
+        });
+      });
 })();
