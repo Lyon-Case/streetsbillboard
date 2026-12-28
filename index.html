@@ -1329,6 +1329,7 @@
     @media (max-width: 680px) {
       .container { width: min(100% - 40px, var(--max-w)); }
       .nav-bar { width: min(100% - 40px, 1320px); min-height: 72px; }
+      .brand-name { display: none; }
       .hero-content { width: min(100% - 40px, 1320px); padding-bottom: 38px; }
       .hero { min-height: auto; padding-top: 110px; }
       .hero h1 { font-size: 40px; line-height: 1.1; margin-bottom: 18px; }
@@ -1378,8 +1379,8 @@
     ============================ */
     [hidden] { display: none !important; }
     .nav-install-btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 9px 16px; border-radius: 9px;
+      display: inline-flex; align-items: center; gap: 0;
+      padding: 9px 12px; border-radius: 9px;
       border: 1px solid rgba(255,255,255,0.32);
       background: rgba(255,255,255,0.08);
       color: #FFFFFF; font-size: 13px; font-weight: 600;
@@ -1391,6 +1392,7 @@
     .nav-install-btn:hover { background: var(--orange); border-color: var(--orange); }
     .nav-install-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
     .mobile-nav a.mobile-install-btn { color: var(--orange); font-weight: 600; }
+    .mobile-nav a.mobile-install-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
     .pwa-toast {
       position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
       z-index: 2000; max-width: min(92vw, 460px);
@@ -1444,9 +1446,8 @@
         </ul>
       </nav>
 
-      <button type="button" class="nav-install-btn" data-install-app hidden>
+      <button type="button" class="nav-install-btn" data-install-app hidden aria-label="Install App">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Install App
       </button>
 
       <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
@@ -1481,7 +1482,7 @@
         <li><a href="#featured" class="mobile-nav-link">Marketplace</a></li>
         <li><a href="#how-it-works" class="mobile-nav-link">How It Works</a></li>
         <li><a href="#contact" class="mobile-nav-link">Contact</a></li>
-        <li><a href="#" class="mobile-nav-link mobile-install-btn" data-install-app hidden>Install App</a></li>
+        <li><a href="#" class="mobile-nav-link mobile-install-btn" data-install-app hidden aria-label="Install App"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></a></li>
       </ul>
     </div>
   </header>
