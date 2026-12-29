@@ -16,13 +16,16 @@ The public pages stay plain static HTML. When Supabase is configured they fetch 
 
 ### Try it now (demo mode)
 
-1. Open **`/StreetsAdmin`** (`StreetsAdmin/index.html`) and click **One-click demo login** (or sign in with any e-mail and a password of 4+ characters).
+1. Open **`/StreetsAdmin`** (`StreetsAdmin/index.html`) and sign in with the demo administrator account:
+   - **E-mail:** `streetsbillboardbw@gmail.com`
+   - **Password:** `StreetsBillboard2026!`
+   - (Or just click **One-click demo login**, which fills these in for you.)
 2. Edit anything — add a listing, change a price, rewrite the home headline.
 3. Preview the public site by adding **`?cms=demo`** to any page URL, e.g. `home.html?cms=demo`, `marketplace.html?cms=demo`, `categories/food-restaurants.html?cms=demo`, `category.html?slug=<slug>&cms=demo`.
    - Open the admin and the public page in two tabs: demo edits refresh the open public page live.
 4. To restore the sample content, use **Reset demo data** on the admin Overview.
 
-Demo data lives in `localStorage` under `sb-cms-demo-db-v1` (content), `sb-cms-demo-media-v1` (uploaded images as data URLs, max 2 MB each) and `sb-cms-session-v1` (session). It is per browser/device and never touches the real site.
+Demo data lives in `localStorage` under `sb-cms-demo-db-v1` (content), `sb-cms-demo-media-v1` (uploaded images as data URLs, max 2 MB each) and `sb-cms-demo-user-v1` (session). It is per browser/device and never touches the real site.
 
 ---
 
@@ -32,7 +35,7 @@ Demo data lives in `localStorage` under `sb-cms-demo-db-v1` (content), `sb-cms-d
 2. **Create the database.** In the Supabase dashboard open **SQL Editor** and run, in order:
    1. `supabase/schema.sql` — tables, indexes, `updated_at` triggers, Row Level Security policies, the public `media` storage bucket and its policies.
    2. `supabase/seed.sql` — the current site content (36 listings, 47 marketplace items, 11 marketplace categories, 12 business categories, 4 pricing plans, 25 editable copy fields). Safe to re-run.
-3. **Create the admin user.** Go to **Authentication → Users → Add user**, enter an e-mail + password and enable **Auto Confirm User** (or confirm the user afterwards). Open the user and copy its **UUID**.
+3. **Create the admin user.** Go to **Authentication → Users → Add user**, enter **`streetsbillboardbw@gmail.com`** and a password you choose, and enable **Auto Confirm User** (or confirm the user afterwards). Open the user and copy its **UUID**.
 4. **Grant admin access.** In the SQL Editor run:
 
    ```sql
@@ -49,7 +52,7 @@ Demo data lives in `localStorage` under `sb-cms-demo-db-v1` (content), `sb-cms-d
      mediaBucket: 'media'
    };
    ```
-6. **Sign in** at `/StreetsAdmin` with the admin user's e-mail and password. The login screen shows a green “Supabase connected” pill when the config is valid.
+6. **Sign in** at `/StreetsAdmin` with **`streetsbillboardbw@gmail.com`** and the password you set in Supabase. The login screen shows a green “Live · connected to Supabase” pill when the config is valid. From then on the demo password above no longer works — Supabase Auth handles sign-in.
 
 Deploy the updated `assets/cms-config.js` together with the site. The anon key is designed to be public — Row Level Security is what protects writes.
 
@@ -147,7 +150,7 @@ category.html          Generic category page for categories created in the CMS
 
 | Symptom | Fix |
 | --- | --- |
-| Admin login says invalid credentials | Check the user exists under **Authentication → Users** and is confirmed. In demo mode any e-mail + password (4+ chars) works. |
+| Admin login says invalid credentials | Check the user exists under **Authentication → Users** and is confirmed. In demo mode sign in with `streetsbillboardbw@gmail.com` / `StreetsBillboard2026!` (or use **One-click demo login**). |
 | “new row violates row-level security policy” | The signed-in user's UUID is missing from `public.admins`. Run the `insert into public.admins …` statement from step 4. |
 | Uploads fail with “Bucket not found” / policy error | Re-run `supabase/schema.sql` — it creates the `media` bucket and its policies. |
 | Public pages still show old content | Wait 30 s or reload (session cache); confirm `assets/cms-config.js` has the right URL/key; check the browser console for `[Streets Billboard CMS]` warnings. |

@@ -215,12 +215,20 @@
   function emitAuth(user) {
     authListeners.forEach(function (fn) { try { fn(user || null); } catch (e) { /* ignore */ } });
   }
+  // Demo-mode administrator account (used only while Supabase is not connected;
+  // data stays in this browser's localStorage). With Supabase connected, real
+  // Supabase Auth credentials replace this.
+  var DEMO_ADMIN_EMAIL = 'streetsbillboardbw@gmail.com';
+  var DEMO_ADMIN_PASSWORD = 'StreetsBillboard2026!';
   function demoSignIn(email, password) {
     email = String(email || '').trim();
     password = String(password || '');
     if (!/^\S+@\S+\.\S+$/.test(email)) return Promise.reject(new Error('Enter a valid e-mail address.'));
-    if (password.length < 4) return Promise.reject(new Error('Password must be at least 4 characters (demo mode accepts any e-mail and password).'));
-    var user = { id: 'demo-admin', email: email, demo: true };
+    if (!password) return Promise.reject(new Error('Enter your password.'));
+    if (email.toLowerCase() !== DEMO_ADMIN_EMAIL || password !== DEMO_ADMIN_PASSWORD) {
+      return Promise.reject(new Error('Incorrect e-mail or password.'));
+    }
+    var user = { id: 'demo-admin', email: DEMO_ADMIN_EMAIL, demo: true };
     writeJSON(DEMO_USER_KEY, user);
     emitAuth(user);
     return Promise.resolve(user);
@@ -791,6 +799,8 @@
 
   Object.defineProperty(SBCMS, 'mode', { get: publicMode, enumerable: true });
   Object.defineProperty(SBCMS, 'adminMode', { get: adminMode, enumerable: true });
+  // Demo-mode administrator credentials (only used when Supabase is not configured).
+  SBCMS.demoAccount = { email: DEMO_ADMIN_EMAIL, password: DEMO_ADMIN_PASSWORD };
 
   global.SBCMS = SBCMS;
 })(window);

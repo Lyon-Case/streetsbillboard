@@ -5,8 +5,8 @@
 -- then run supabase/seed.sql to load the current site content.
 --
 -- After that:
---   1. Dashboard → Authentication → Users → Add user  (email + password,
---      enable "Auto Confirm User" so no confirmation e-mail is required).
+--   1. Dashboard → Authentication → Users → Add user  (streetsbillboardbw@gmail.com
+--      + a password, enable "Auto Confirm User" so no confirmation e-mail is required).
 --   2. Copy the new user's UUID and run:
 --        insert into public.admins (user_id) values ('<user-uuid>')
 --        on conflict do nothing;

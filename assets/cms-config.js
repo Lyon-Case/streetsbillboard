@@ -3,8 +3,9 @@
  * ----------------------------------------------------------------------------
  * 1. Create a free project at https://supabase.com
  * 2. In the Supabase SQL editor run:  supabase/schema.sql  then  supabase/seed.sql
- * 3. Create an admin user (Authentication → Users → Add user) and add its UUID
- *    to the public.admins table (see the comment at the bottom of schema.sql).
+ * 3. Create an admin user for streetsbillboardbw@gmail.com
+ *    (Authentication → Users → Add user) and add its UUID to the public.admins
+ *    table (see the comment at the bottom of schema.sql).
  * 4. Copy your Project URL and "anon public" API key from
  *    Supabase Dashboard → Project Settings → API into the two fields below.
  * 5. Open /StreetsAdmin (StreetsAdmin/index.html) and sign in with the admin

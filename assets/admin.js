@@ -446,8 +446,8 @@
     } else {
       modeEl.classList.remove('live');
       modeEl.querySelector('span').textContent = 'Demo mode · browser preview';
-      $('#adm-login-lead').textContent = 'Explore the full CMS with sample content — no account needed.';
-      noticeEl.innerHTML = icon('alert') + '<div><strong>Supabase is not connected yet (demo mode)</strong>Sign in with any e-mail address and any password of 4+ characters. Changes are stored in this browser only. To go live, add your Supabase URL and anon key to <code>assets/cms-config.js</code>.</div>';
+      $('#adm-login-lead').textContent = 'Sign in with the Streets Billboard administrator account.';
+      noticeEl.innerHTML = icon('alert') + '<div><strong>Supabase is not connected yet (demo mode)</strong>Sign in with the administrator e-mail and password. Changes are stored in this browser only. To go live, add your Supabase URL and anon key to <code>assets/cms-config.js</code>.</div>';
       noticeEl.hidden = false;
       demoWrap.hidden = false;
       submit.textContent = 'Sign in to demo';
@@ -479,7 +479,7 @@
     if (appEl) appEl.hidden = false;
     if (bootEl) bootEl.hidden = true;
 
-    const email = user.email || 'admin@streetsbillboard.com';
+    const email = user.email || 'streetsbillboardbw@gmail.com';
     $('#adm-user-email').textContent = email;
     $('#adm-user-email').title = email;
     $('#adm-user-avatar').textContent = email.slice(0, 1).toUpperCase();
@@ -635,9 +635,11 @@
   function renderOverview() {
     const d = state.data;
     const user = S.auth.getUser() || {};
-    const email = user.email || 'admin@streetsbillboard.com';
+    const email = user.email || 'streetsbillboardbw@gmail.com';
     const rawName = email.split('@')[0].replace(/[._-]+/g, ' ').trim();
-    const firstName = rawName ? rawName.replace(/\b\w/g, (c) => c.toUpperCase()) : 'Admin';
+    const firstName = /^streetsbillboardbw$/i.test(rawName)
+      ? 'Admin'
+      : (rawName ? rawName.replace(/\b\w/g, (c) => c.toUpperCase()) : 'Admin');
     const isDemo = S.adminMode !== 'supabase';
 
     const pubListings = d.listings.filter((l) => l.published !== false).length;
@@ -1857,11 +1859,14 @@
   const demoBtn = $('#adm-demo-btn');
   if (demoBtn) {
     demoBtn.addEventListener('click', () => {
+      const demo = S.demoAccount || {};
+      const demoEmail = demo.email || 'streetsbillboardbw@gmail.com';
+      const demoPassword = demo.password || '';
       const email = $('#adm-login-email');
       const password = $('#adm-login-password');
-      if (email) email.value = 'admin@streetsbillboard.demo';
-      if (password) password.value = 'demo1234';
-      doLogin('admin@streetsbillboard.demo', 'demo1234');
+      if (email) email.value = demoEmail;
+      if (password) password.value = demoPassword;
+      doLogin(demoEmail, demoPassword);
     });
   }
 
