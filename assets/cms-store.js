@@ -6,7 +6,7 @@
  *   • "supabase" — Supabase Postgres (REST), Auth and Storage. Used when
  *     assets/cms-config.js holds a Project URL + anon key.
  *   • "demo"     — localStorage only (seed data from assets/cms-seed.js,
- *     uploads stored as data URLs). Used by admin.html while Supabase is not
+ *     uploads stored as data URLs). Used by /StreetsAdmin while Supabase is not
  *     configured, and by public pages when opened with ?cms=demo.
  *
  * Public API (window.SBCMS):

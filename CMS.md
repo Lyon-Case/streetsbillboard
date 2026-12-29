@@ -1,6 +1,6 @@
 # Streets Billboard CMS
 
-A lightweight content management system for the Streets Billboard site. It manages **business listings, marketplace items and categories, business categories, pricing plans, page copy and images** from a single admin app (`admin.html`) backed by [Supabase](https://supabase.com) (Postgres + Auth + Storage).
+A lightweight content management system for the Streets Billboard site. It manages **business listings, marketplace items and categories, business categories, pricing plans, page copy and images** from a single unlisted admin app (`/StreetsAdmin`) backed by [Supabase](https://supabase.com) (Postgres + Auth + Storage).
 
 The public pages stay plain static HTML. When Supabase is configured they fetch the live content and re-render themselves; when it is not configured (or unreachable) they simply keep the hand-built static content, so the site never breaks.
 
@@ -11,12 +11,12 @@ The public pages stay plain static HTML. When Supabase is configured they fetch 
 | Mode | When | What happens |
 | --- | --- | --- |
 | **Static** | `assets/cms-config.js` is empty | Public pages keep their built-in content. No network calls. |
-| **Demo** | `admin.html` with no Supabase config, or any public page with `?cms=demo` | Everything is stored in this browser's `localStorage`, seeded with the sample content. Great for trying the CMS or previewing edits without a backend. |
+| **Demo** | `/StreetsAdmin` with no Supabase config, or any public page with `?cms=demo` | Everything is stored in this browser's `localStorage`, seeded with the sample content. Great for trying the CMS or previewing edits without a backend. |
 | **Supabase** | `assets/cms-config.js` has a Project URL + anon key | Live content from Postgres, real auth and Storage uploads. Changes appear for every visitor. |
 
 ### Try it now (demo mode)
 
-1. Open **`admin.html`** and click **One-click demo login** (or sign in with any e-mail and a password of 4+ characters).
+1. Open **`/StreetsAdmin`** (`StreetsAdmin/index.html`) and click **One-click demo login** (or sign in with any e-mail and a password of 4+ characters).
 2. Edit anything — add a listing, change a price, rewrite the home headline.
 3. Preview the public site by adding **`?cms=demo`** to any page URL, e.g. `home.html?cms=demo`, `marketplace.html?cms=demo`, `categories/food-restaurants.html?cms=demo`, `category.html?slug=<slug>&cms=demo`.
    - Open the admin and the public page in two tabs: demo edits refresh the open public page live.
@@ -49,7 +49,7 @@ Demo data lives in `localStorage` under `sb-cms-demo-db-v1` (content), `sb-cms-d
      mediaBucket: 'media'
    };
    ```
-6. **Sign in** at `admin.html` with the admin user's e-mail and password. The login screen shows a green “Supabase connected” pill when the config is valid.
+6. **Sign in** at `/StreetsAdmin` with the admin user's e-mail and password. The login screen shows a green “Supabase connected” pill when the config is valid.
 
 Deploy the updated `assets/cms-config.js` together with the site. The anon key is designed to be public — Row Level Security is what protects writes.
 
@@ -71,7 +71,7 @@ A private `public.is_admin()` helper function backs the RLS policies. Storage bu
 
 ## Using the admin
 
-Open `admin.html` (there is also an **Admin** link in the footer of every public page).
+Open `/StreetsAdmin` (`StreetsAdmin/index.html`). The page is unlisted: there is no Admin link anywhere on the public site, it carries `noindex, nofollow`, and `robots.txt` disallows it. Only users signed in as an admin (listed in `public.admins`) can change content; everyone else sees only the sign-in screen.
 
 | Section | What you can do |
 | --- | --- |
@@ -124,7 +124,7 @@ assets/cms-config.js   Supabase URL + anon key (edit this to go live)
 assets/cms-store.js    window.SBCMS — auth, db, storage, public data loader (Supabase + demo backends)
 assets/cms-public.js   Public page hydration (re-renders cards, grids, copy on load and on live updates)
 assets/cms-seed.js     Sample content (window.SB_CMS_SEED) + assets/cms-seed.json (same data as JSON)
-assets/admin.css/.js   Admin app (admin.html)
+assets/admin.css/.js   Admin app (StreetsAdmin/index.html, served at /StreetsAdmin)
 supabase/schema.sql    Tables, RLS, storage bucket
 supabase/seed.sql      Sample content as SQL
 category.html          Generic category page for categories created in the CMS
@@ -135,7 +135,7 @@ category.html          Generic category page for categories created in the CMS
 - **Caching:** Supabase public data is cached in `sessionStorage` (`sb-cms-public-cache-v1`) for 30 seconds. Demo mode always reads fresh data. `SBCMS.public.clearCache()` clears it.
 - **Live refresh:** in demo mode the admin broadcasts changes (BroadcastChannel `sb-cms-demo` + a `sb-cms-demo-rev-v1` storage event); open public pages clear the cache and re-hydrate. In Supabase mode, changes appear on the next page load (or after the 30 s cache expires).
 - **Storage:** uploads go to the `media` bucket under `uploads/<timestamp>-<random>-<filename>`. `SBCMS.storage.listMedia()` lists that folder; `removeMedia()` deletes a file.
-- **Service worker:** `sw.js` precaches the public pages, `admin.html`, `category.html` and the CMS scripts. `assets/cms-config.js` and `assets/cms-seed.*` are deliberately **not** intercepted by the service worker, so config/seed edits take effect on the next load. Bump `CACHE_NAME` in `sw.js` whenever you deploy changes to cached assets.
+- **Service worker:** `sw.js` precaches the public pages, `StreetsAdmin/index.html`, `category.html` and the CMS scripts. `assets/cms-config.js` and `assets/cms-seed.*` are deliberately **not** intercepted by the service worker, so config/seed edits take effect on the next load. Bump `CACHE_NAME` in `sw.js` whenever you deploy changes to cached assets.
 
 ### Re-seeding
 

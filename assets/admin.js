@@ -730,7 +730,7 @@
               '<a class="adm-btn adm-btn-ghost adm-btn-sm" href="#content">' + icon('file') + ' Edit page content</a>' +
               '<a class="adm-btn adm-btn-ghost adm-btn-sm" href="#categories">' + icon('layers') + ' Manage categories</a>' +
               '<a class="adm-btn adm-btn-ghost adm-btn-sm" href="#media">' + icon('image') + ' Media library</a>' +
-              '<a class="adm-btn adm-btn-ghost adm-btn-sm" href="marketplace.html" target="_blank" rel="noopener">' + icon('external') + ' Open marketplace</a>' +
+              '<a class="adm-btn adm-btn-ghost adm-btn-sm" href="../marketplace.html" target="_blank" rel="noopener">' + icon('external') + ' Open marketplace</a>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -777,7 +777,7 @@
       '<div class="adm-section-head">' +
         '<div><h2>Business listings</h2><p>' + d.listings.length + ' listing' + (d.listings.length === 1 ? '' : 's') + ' in the directory. Published listings appear on the home page and on their category page.</p></div>' +
         '<div class="adm-section-actions">' +
-          '<a class="adm-btn adm-btn-ghost" href="home.html" target="_blank" rel="noopener">' + icon('external') + ' View home page</a>' +
+          '<a class="adm-btn adm-btn-ghost" href="../home.html" target="_blank" rel="noopener">' + icon('external') + ' View home page</a>' +
           '<button type="button" class="adm-btn adm-btn-primary" data-action="add-listing">' + icon('plus') + ' Add listing</button>' +
         '</div>' +
       '</div>' +
@@ -960,7 +960,7 @@
       '<div class="adm-section-head">' +
         '<div><h2>Marketplace items</h2><p>' + d.marketplace_items.length + ' item' + (d.marketplace_items.length === 1 ? '' : 's') + ' for sale. Published items appear on the Marketplace page with filters, search and the detail popup.</p></div>' +
         '<div class="adm-section-actions">' +
-          '<a class="adm-btn adm-btn-ghost" href="marketplace.html" target="_blank" rel="noopener">' + icon('external') + ' View marketplace</a>' +
+          '<a class="adm-btn adm-btn-ghost" href="../marketplace.html" target="_blank" rel="noopener">' + icon('external') + ' View marketplace</a>' +
           '<button type="button" class="adm-btn adm-btn-primary" data-action="add-item">' + icon('plus') + ' Add item</button>' +
         '</div>' +
       '</div>' +
@@ -1114,8 +1114,8 @@
   ];
   function categoryPageHref(slug) {
     return BUILTIN_CATEGORY_SLUGS.indexOf(slug) !== -1
-      ? 'categories/' + slug + '.html'
-      : 'category.html?slug=' + encodeURIComponent(slug);
+      ? '../categories/' + slug + '.html'
+      : '../category.html?slug=' + encodeURIComponent(slug);
   }
 
   function renderCategories() {
@@ -1383,7 +1383,7 @@
       '<div class="adm-section-head">' +
         '<div><h2>Pricing plans</h2><p>' + plans.length + ' plan' + (plans.length === 1 ? '' : 's') + ' on the home page pricing section. Prices are in Botswana pula (P) and the monthly/annual toggle reads both columns.</p></div>' +
         '<div class="adm-section-actions">' +
-          '<a class="adm-btn adm-btn-ghost" href="home.html#pricing" target="_blank" rel="noopener">' + icon('external') + ' View pricing section</a>' +
+          '<a class="adm-btn adm-btn-ghost" href="../home.html#pricing" target="_blank" rel="noopener">' + icon('external') + ' View pricing section</a>' +
           '<button type="button" class="adm-btn adm-btn-primary" data-action="add-plan">' + icon('plus') + ' Add plan</button>' +
         '</div>' +
       '</div>' +
@@ -1504,9 +1504,9 @@
    * SITE CONTENT
    * ========================================================================= */
   const GROUP_META = {
-    Home: { desc: 'Hero headline, section labels and headings, pricing toggle note and the home CTA.', href: 'home.html' },
-    Marketplace: { desc: 'Hero and sell band copy on the Marketplace page.', href: 'marketplace.html' },
-    'How It Works': { desc: 'Intro copy on the How It Works page.', href: 'how-it-works.html' }
+    Home: { desc: 'Hero headline, section labels and headings, pricing toggle note and the home CTA.', href: '../home.html' },
+    Marketplace: { desc: 'Hero and sell band copy on the Marketplace page.', href: '../marketplace.html' },
+    'How It Works': { desc: 'Intro copy on the How It Works page.', href: '../how-it-works.html' }
   };
 
   function contentFieldHtml(s) {
@@ -1563,7 +1563,7 @@
       '<div class="adm-section-head">' +
         '<div><h2>Site content</h2><p>Edit the words on the public pages without touching code. Save a group and the matching page shows the new copy on the next load.</p></div>' +
         '<div class="adm-section-actions">' +
-          '<a class="adm-btn adm-btn-ghost" href="home.html" target="_blank" rel="noopener">' + icon('external') + ' View home page</a>' +
+          '<a class="adm-btn adm-btn-ghost" href="../home.html" target="_blank" rel="noopener">' + icon('external') + ' View home page</a>' +
         '</div>' +
       '</div>' +
       (groups.length
