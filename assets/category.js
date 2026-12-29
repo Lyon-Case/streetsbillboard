@@ -95,7 +95,7 @@
   const filterStatusText = document.getElementById('filter-status-text');
   const listingsEmpty = document.getElementById('listings-empty');
   const emptyLocation = document.getElementById('empty-location');
-  const allCards = Array.from(document.querySelectorAll('.listing-card'));
+  let allCards = Array.from(document.querySelectorAll('.listing-card'));
 
   const escHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -301,46 +301,56 @@
         sbOpenModal(html);
       }
 
-      document.querySelectorAll('.listing-card').forEach(card => {
-        if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
-        card.setAttribute('role', 'button');
-        const nm = card.querySelector('.listing-name');
-        card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Business') + ' - view details');
-        card.addEventListener('click', (e) => {
+      function enhanceCards() {
+        document.querySelectorAll('.listing-card').forEach(card => {
+          if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          const nm = card.querySelector('.listing-name');
+          card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Business') + ' - view details');
+        });
+        document.querySelectorAll('.pricing-card').forEach(card => {
+          if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          const nm = card.querySelector('.plan-name');
+          card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Plan') + ' - view plan details');
+          if (!card.querySelector('.card-more')) {
+            const more = document.createElement('span');
+            more.className = 'card-more';
+            more.innerHTML = 'View details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
+            card.appendChild(more);
+          }
+        });
+      }
+      enhanceCards();
+
+      // Delegated so cards re-rendered by the CMS keep opening the detail modal.
+      document.addEventListener('click', (e) => {
+        const listing = e.target.closest('.listing-card');
+        if (listing) {
           const link = e.target.closest('a');
           if (link) {
-            if (link.classList.contains('listing-more')) {
-              e.preventDefault();
-              sbOpenListing(card);
-            }
+            if (link.classList.contains('listing-more')) { e.preventDefault(); sbOpenListing(listing); }
             return;
           }
-          sbOpenListing(card);
-        });
-        card.addEventListener('keydown', (e) => {
-          if (e.target !== card) return;
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sbOpenListing(card); }
-        });
+          sbOpenListing(listing);
+          return;
+        }
+        const pricing = e.target.closest('.pricing-card');
+        if (pricing && !e.target.closest('a')) sbOpenPricing(pricing);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const el = e.target;
+        if (!el || !el.classList) return;
+        if (el.classList.contains('listing-card')) { e.preventDefault(); sbOpenListing(el); }
+        else if (el.classList.contains('pricing-card')) { e.preventDefault(); sbOpenPricing(el); }
       });
 
-      document.querySelectorAll('.pricing-card').forEach(card => {
-        if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
-        card.setAttribute('role', 'button');
-        const nm = card.querySelector('.plan-name');
-        card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Plan') + ' - view plan details');
-        if (!card.querySelector('.card-more')) {
-          const more = document.createElement('span');
-          more.className = 'card-more';
-          more.innerHTML = 'View details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
-          card.appendChild(more);
+      window.SBCMS_PAGE = Object.assign(window.SBCMS_PAGE || {}, {
+        refresh: function () {
+          allCards = Array.from(document.querySelectorAll('.listing-card'));
+          enhanceCards();
+          applyFilters(false);
         }
-        card.addEventListener('click', (e) => {
-          if (e.target.closest('a')) return;
-          sbOpenPricing(card);
-        });
-        card.addEventListener('keydown', (e) => {
-          if (e.target !== card) return;
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sbOpenPricing(card); }
-        });
       });
 })();

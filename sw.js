@@ -1,21 +1,27 @@
 /* Streets Billboard — Service Worker (offline app shell + runtime cache) */
-const CACHE_NAME = 'streets-billboard-v7';
+const CACHE_NAME = 'streets-billboard-v8';
 
 const APP_SHELL = [
   './',
   './index.html',
   './favicon.ico',
   './home.html',
+  './category.html',
   './marketplace.html',
   './how-it-works.html',
   './contact.html',
   './all-categories.html',
+  './admin.html',
   './manifest.webmanifest',
   './assets/category.css',
   './assets/category.js',
   './assets/marketplace.css',
   './assets/marketplace.js',
   './assets/pwa.js',
+  './assets/admin.css',
+  './assets/admin.js',
+  './assets/cms-store.js',
+  './assets/cms-public.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -105,6 +111,12 @@ self.addEventListener('fetch', (event) => {
     if (url.origin === self.location.origin) {
       event.respondWith(networkFirst(request));
     }
+    return;
+  }
+
+  // Never serve stale CMS configuration or seed data from the service worker
+  // cache — edits to assets/cms-config.js must take effect on the next load.
+  if (url.origin === self.location.origin && /\/assets\/cms-(config|seed)\.(js|json)$/.test(url.pathname)) {
     return;
   }
 

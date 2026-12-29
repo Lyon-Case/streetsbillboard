@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0D0D0D">
+  <title>CMS Admin · Streets Billboard</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="assets/logo-icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+
+  <!-- Boot loader -->
+  <div id="adm-boot" class="adm-boot" role="status">
+    <div class="adm-spinner" aria-hidden="true"></div>
+    <p>Loading the CMS&hellip;</p>
+  </div>
+
+  <!-- ============================== LOGIN ============================== -->
+  <section id="adm-login" class="adm-login" aria-label="CMS sign in" hidden>
+    <div class="adm-login-brand">
+      <div class="adm-login-logo">
+        <img src="assets/logo-icon.svg" alt="">
+        <span>Streets Billboard</span>
+        <small>CMS</small>
+      </div>
+
+      <div class="adm-login-pitch">
+        <h1>Run the whole directory from <em>one place.</em></h1>
+        <p>Publish business listings, marketplace items, categories, pricing plans and page content &mdash; no code required. Changes go live on the site as soon as you save.</p>
+        <ul class="adm-login-points">
+          <li>
+            <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Business listings &amp; 12 category pages</span>
+          </li>
+          <li>
+            <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Marketplace items with filters, prices &amp; images</span>
+          </li>
+          <li>
+            <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Pricing plans, hero copy &amp; calls to action</span>
+          </li>
+          <li>
+            <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Image uploads backed by Supabase Storage</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="adm-login-foot">
+        <span>&copy; 2026 Streets Billboard</span>
+        <a href="home.html">Back to the website
+          <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="adm-login-panel">
+      <div class="adm-login-card">
+        <div class="adm-mobile-brand">
+          <img src="assets/logo-icon.svg" alt="">
+          <div><strong>Streets Billboard</strong><small>Content Manager</small></div>
+        </div>
+
+        <div class="adm-login-mode" id="adm-login-mode"><i></i><span>Checking&hellip;</span></div>
+        <h2>Welcome back</h2>
+        <p class="adm-login-lead" id="adm-login-lead">Sign in to manage listings, marketplace items and site content.</p>
+
+        <div id="adm-login-notice" class="adm-login-notice" hidden></div>
+
+        <form id="adm-login-form" class="adm-login-form" novalidate>
+          <div class="adm-field">
+            <label for="adm-login-email">E-mail address</label>
+            <input type="email" id="adm-login-email" name="email" autocomplete="username" placeholder="you@streetsbillboard.com" required>
+          </div>
+          <div class="adm-field">
+            <label for="adm-login-password">Password</label>
+            <div class="adm-pw-wrap">
+              <input type="password" id="adm-login-password" name="password" autocomplete="current-password" placeholder="Your password" required>
+              <button type="button" class="adm-pw-toggle" id="adm-pw-toggle" aria-label="Show password" aria-pressed="false">
+                <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="adm-login-error" class="adm-login-error" role="alert" hidden></div>
+          <button type="submit" class="adm-btn adm-btn-primary adm-btn-lg adm-btn-block" id="adm-login-submit">Sign in</button>
+          <div id="adm-login-demo-wrap" hidden>
+            <div class="adm-login-or">or try it first</div>
+            <button type="button" class="adm-btn adm-btn-ghost adm-btn-block" id="adm-demo-btn">One-click demo login</button>
+          </div>
+        </form>
+
+        <p style="margin-top:22px;font-size:12.5px;color:var(--muted);text-align:center;">Protected area &middot; <a href="home.html" style="text-decoration:underline;">Back to the website</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================== APP =============================== -->
+  <div id="adm-app" class="adm-app" hidden>
+    <aside class="adm-sidebar" id="adm-sidebar" aria-label="CMS navigation">
+      <a class="adm-side-brand" href="#overview" aria-label="Streets Billboard CMS">
+        <img src="assets/logo-icon.svg" alt="">
+        <div><strong>Streets Billboard</strong><span>Content Manager</span></div>
+      </a>
+
+      <div class="adm-side-mode" id="adm-side-mode">
+        <i aria-hidden="true"></i>
+        <div><strong id="adm-side-mode-title">Demo mode</strong><span id="adm-side-mode-text">Saved in this browser</span></div>
+      </div>
+
+      <p class="adm-nav-label">Manage</p>
+      <nav class="adm-nav" aria-label="Sections">
+        <a href="#overview" data-nav="overview">
+          <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </a>
+        <a href="#listings" data-nav="listings">
+          <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          <span>Listings</span>
+          <span class="adm-nav-count" id="adm-count-listings">&ndash;</span>
+        </a>
+        <a href="#marketplace" data-nav="marketplace">
+          <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <span>Marketplace</span>
+          <span class="adm-nav-count" id="adm-count-items">&ndash;</span>
+        </a>
+        <a href="#categories" data-nav="categories">
+          <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Categories</span>
+          <span class="adm-nav-count" id="adm-count-categories">&ndash;</span>
+        </a>
+        <a href="#pricing" data-nav="pricing">
+          <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span>Pricing Plans</span>
+          <span class="adm-nav-count" id="adm-count-plans">&ndash;</span>
+        </a>
+        <a href="#content" data-nav="content">
+          <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Site Content</span>
+          <span class="adm-nav-count" id="adm-count-content">&ndash;</span>
+        </a>
+        <a href="#media" data-nav="media">
+          <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>Media Library</span>
+          <span class="adm-nav-count" id="adm-count-media">&ndash;</span>
+        </a>
+      </nav>
+
+      <div class="adm-side-foot">
+        <div class="adm-side-user">
+          <span class="adm-avatar" id="adm-user-avatar" aria-hidden="true">A</span>
+          <div class="adm-side-user-meta">
+            <strong id="adm-user-email">admin@streetsbillboard.com</strong>
+            <span id="adm-user-role">Administrator</span>
+          </div>
+          <button type="button" class="adm-side-signout" id="adm-signout" title="Sign out" aria-label="Sign out">
+            <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+        <div class="adm-side-links">
+          <a href="home.html" target="_blank" rel="noopener">View site
+            <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="adm-backdrop" id="adm-backdrop" aria-hidden="true"></div>
+
+    <div class="adm-main">
+      <header class="adm-topbar">
+        <button type="button" class="adm-menu-btn" id="adm-menu-btn" aria-label="Open navigation" aria-controls="adm-sidebar" aria-expanded="false">
+          <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="adm-topbar-title">
+          <h1 id="adm-page-title">Overview</h1>
+          <p id="adm-page-sub">Loading&hellip;</p>
+        </div>
+        <div class="adm-topbar-actions">
+          <span class="adm-pill amber adm-topbar-hide" id="adm-mode-pill"><i></i>Demo</span>
+          <a class="adm-btn adm-btn-ghost adm-btn-sm adm-topbar-hide" href="home.html" target="_blank" rel="noopener">View site
+            <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+          <button type="button" class="adm-icon-btn" id="adm-refresh-btn" title="Reload data" aria-label="Reload data">
+            <svg class="adm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="adm-content" id="adm-content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div id="adm-modal-root"></div>
+  <div id="adm-toasts" class="adm-toasts" aria-live="polite"></div>
+
+  <script src="assets/cms-config.js"></script>
+  <script src="assets/cms-seed.js"></script>
+  <script src="assets/cms-store.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

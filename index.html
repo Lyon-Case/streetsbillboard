@@ -2785,7 +2785,7 @@
       </div>
 
       <div class="footer-bottom">
-        <p class="footer-copy">&copy; 2026 Streets Billboard. All rights reserved. <a href="https://groar.ink" target="_blank" rel="noopener noreferrer">Powered by Groar</a></p>
+        <p class="footer-copy">&copy; 2026 Streets Billboard. All rights reserved. <a href="https://groar.ink" target="_blank" rel="noopener noreferrer">Powered by Groar</a> &middot; <a href="admin.html">Admin</a></p>
         <div class="footer-socials" aria-label="Social media">
           <a class="social-link" href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
           <a class="social-link" href="#" aria-label="Twitter / X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
@@ -2916,7 +2916,7 @@
       const filterStatusText = document.getElementById('filter-status-text');
       const listingsEmpty = document.getElementById('listings-empty');
       const emptyLocation = document.getElementById('empty-location');
-      const allCards = Array.from(document.querySelectorAll('.listing-card'));
+      let allCards = Array.from(document.querySelectorAll('.listing-card'));
 
       const escHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -3195,49 +3195,63 @@
         sbOpenModal(html);
       }
 
-      document.querySelectorAll('.listing-card').forEach(card => {
-        if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
-        card.setAttribute('role', 'button');
-        const nm = card.querySelector('.listing-name');
-        card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Business') + ' - view details');
-        card.addEventListener('click', (e) => {
+      function enhanceCards() {
+        document.querySelectorAll('.listing-card').forEach(card => {
+          if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          const nm = card.querySelector('.listing-name');
+          card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Business') + ' - view details');
+        });
+        document.querySelectorAll('.pricing-card').forEach(card => {
+          if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          const nm = card.querySelector('.plan-name');
+          card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Plan') + ' - view plan details');
+          if (!card.querySelector('.card-more')) {
+            const more = document.createElement('span');
+            more.className = 'card-more';
+            more.innerHTML = 'View details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
+            card.appendChild(more);
+          }
+        });
+      }
+      enhanceCards();
+
+      // Delegated so cards re-rendered by the CMS keep opening the detail modal.
+      document.addEventListener('click', (e) => {
+        const listing = e.target.closest('.listing-card');
+        if (listing) {
           const link = e.target.closest('a');
           if (link) {
-            if (link.classList.contains('listing-more')) {
-              e.preventDefault();
-              sbOpenListing(card);
-            }
+            if (link.classList.contains('listing-more')) { e.preventDefault(); sbOpenListing(listing); }
             return;
           }
-          sbOpenListing(card);
-        });
-        card.addEventListener('keydown', (e) => {
-          if (e.target !== card) return;
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sbOpenListing(card); }
-        });
+          sbOpenListing(listing);
+          return;
+        }
+        const pricing = e.target.closest('.pricing-card');
+        if (pricing && !e.target.closest('a')) sbOpenPricing(pricing);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const el = e.target;
+        if (!el || !el.classList) return;
+        if (el.classList.contains('listing-card')) { e.preventDefault(); sbOpenListing(el); }
+        else if (el.classList.contains('pricing-card')) { e.preventDefault(); sbOpenPricing(el); }
       });
 
-      document.querySelectorAll('.pricing-card').forEach(card => {
-        if (!card.hasAttribute('tabindex')) card.setAttribute('tabindex', '0');
-        card.setAttribute('role', 'button');
-        const nm = card.querySelector('.plan-name');
-        card.setAttribute('aria-label', (nm ? nm.textContent.trim() : 'Plan') + ' - view plan details');
-        if (!card.querySelector('.card-more')) {
-          const more = document.createElement('span');
-          more.className = 'card-more';
-          more.innerHTML = 'View details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
-          card.appendChild(more);
+      window.SBCMS_PAGE = Object.assign(window.SBCMS_PAGE || {}, {
+        refresh: function () {
+          allCards = Array.from(document.querySelectorAll('.listing-card'));
+          enhanceCards();
+          renderBilling();
+          applyFilters(false);
         }
-        card.addEventListener('click', (e) => {
-          if (e.target.closest('a')) return;
-          sbOpenPricing(card);
-        });
-        card.addEventListener('keydown', (e) => {
-          if (e.target !== card) return;
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sbOpenPricing(card); }
-        });
       });
     })();
   </script>
+  <script src="assets/cms-config.js"></script>
+  <script src="assets/cms-store.js"></script>
+  <script src="assets/cms-public.js"></script>
 </body>
 </html>

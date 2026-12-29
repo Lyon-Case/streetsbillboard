@@ -117,7 +117,7 @@
 
   /* ---------- Element refs ---------- */
   const grid = document.getElementById('mk-grid');
-  const cards = grid ? Array.from(grid.querySelectorAll('.mk-card')) : [];
+  let cards = grid ? Array.from(grid.querySelectorAll('.mk-card')) : [];
   const searchForm = document.getElementById('mk-search-form');
   const searchInput = document.getElementById('mk-search');
   const conditionSelect = document.getElementById('mk-condition');
@@ -134,9 +134,9 @@
   const emptyBtn = document.getElementById('mk-empty-clear');
   const clearInline = document.getElementById('mk-clear-inline');
   const clearBtn = document.getElementById('mk-clear-btn');
-  const chipButtons = Array.from(document.querySelectorAll('[data-mk-category]'));
-  const savedChip = document.getElementById('mk-chip-saved');
-  const savedCountEl = document.getElementById('mk-saved-count');
+  const chipsEl = document.querySelector('.mk-chips');
+  let chipButtons = Array.from(document.querySelectorAll('[data-mk-category]'));
+  const getSavedChip = () => document.getElementById('mk-chip-saved');
 
   const state = {
     category: 'All',
@@ -170,6 +170,7 @@
       btn.setAttribute('aria-pressed', String(on));
       btn.setAttribute('aria-label', (on ? 'Remove ' : 'Save ') + card.dataset.title + (on ? ' from saved items' : ' to saved items'));
     });
+    const savedCountEl = document.getElementById('mk-saved-count');
     if (savedCountEl) savedCountEl.textContent = saved.length ? '(' + saved.length + ')' : '';
   }
   function setSaved(id, on) {
@@ -227,6 +228,7 @@
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
+    const savedChip = getSavedChip();
     if (savedChip) {
       savedChip.classList.toggle('active', state.savedOnly);
       savedChip.setAttribute('aria-pressed', String(state.savedOnly));
@@ -328,13 +330,18 @@
   }
 
   /* ---------- Filter events (never auto-scroll; only Search / tags scroll) ---------- */
-  chipButtons.forEach(btn => btn.addEventListener('click', () => {
-    state.category = btn.dataset.mkCategory || 'All';
-    applyFilters(false);
-  }));
-  savedChip?.addEventListener('click', () => {
-    state.savedOnly = !state.savedOnly;
-    applyFilters(false);
+  // Chips are re-rendered by the CMS, so handle clicks through delegation.
+  chipsEl?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-mk-category]');
+    if (chip) {
+      state.category = chip.dataset.mkCategory || 'All';
+      applyFilters(false);
+      return;
+    }
+    if (e.target.closest('#mk-chip-saved')) {
+      state.savedOnly = !state.savedOnly;
+      applyFilters(false);
+    }
   });
   searchForm?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -390,12 +397,15 @@
   emptyBtn?.addEventListener('click', clearAll);
 
   /* ---------- Hero stats ---------- */
-  const statItems = document.getElementById('mk-stat-items');
-  const statCats = document.getElementById('mk-stat-cats');
-  const statCountries = document.getElementById('mk-stat-countries');
-  if (statItems) statItems.textContent = String(cards.length);
-  if (statCats) statCats.textContent = String(new Set(cards.map(c => c.dataset.category)).size);
-  if (statCountries) statCountries.textContent = String(new Set(cards.map(c => c.dataset.country)).size);
+  function updateStats() {
+    const statItems = document.getElementById('mk-stat-items');
+    const statCats = document.getElementById('mk-stat-cats');
+    const statCountries = document.getElementById('mk-stat-countries');
+    if (statItems) statItems.textContent = String(cards.length);
+    if (statCats) statCats.textContent = String(new Set(cards.map(c => c.dataset.category).filter(Boolean)).size);
+    if (statCountries) statCountries.textContent = String(new Set(cards.map(c => c.dataset.country).filter(Boolean)).size);
+  }
+  updateStats();
 
   /* ---------- Save buttons (event delegation on the grid) ---------- */
   grid?.addEventListener('click', (e) => {
@@ -500,21 +510,33 @@
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
 
-  cards.forEach(card => {
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('.mk-save')) return;
+  // Card clicks are delegated so cards re-rendered by the CMS keep working.
+  grid?.addEventListener('click', (e) => {
+    if (e.target.closest('.mk-save')) return;
+    const card = e.target.closest('.mk-card');
+    if (card && grid.contains(card)) openModal(card);
+  });
+  grid?.addEventListener('keydown', (e) => {
+    if (e.target === e.currentTarget) return;
+    const card = e.target.closest('.mk-card');
+    if (!card || e.target !== card) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
       openModal(card);
-    });
-    card.addEventListener('keydown', (e) => {
-      if (e.target !== card) return;
-      if (e.key === 'Enter' || (e.key === ' ' && !e.target.closest('.mk-save'))) {
-        e.preventDefault();
-        openModal(card);
-      }
-    });
+    }
   });
 
-  /* ---------- Init ---------- */
-  syncSavedUI();
-  applyFilters(false);
+  /* ---------- Init + CMS refresh hook ---------- */
+  function refresh() {
+    cards = grid ? Array.from(grid.querySelectorAll('.mk-card')) : [];
+    chipButtons = Array.from(document.querySelectorAll('[data-mk-category]'));
+    const validCats = new Set(chipButtons.map(b => b.dataset.mkCategory));
+    if (state.category !== 'All' && !validCats.has(state.category)) state.category = 'All';
+    if (state.country && !Array.from(countrySelect?.options || []).some(o => o.value === state.country)) state.country = '';
+    syncSavedUI();
+    updateStats();
+    applyFilters(false);
+  }
+  window.SBCMS_PAGE = Object.assign(window.SBCMS_PAGE || {}, { refresh });
+  refresh();
 })();
