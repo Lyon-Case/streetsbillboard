@@ -431,17 +431,30 @@
     });
   }
 
+  function serverMessage(value) {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'object') return serverMessage(value.message || value.error || value.detail || '');
+    return '';
+  }
+  function backendMissingMessage() {
+    return 'The CMS backend was not found at this address (HTTP 404). If you are viewing a static copy of the site (such as the Vercel deployment), open /StreetsAdmin/ on your Railway server URL instead, or set apiBase in assets/cms-config.js to the server URL.';
+  }
+
   function apiError(res) {
     return res.text().catch(function () { return ''; }).then(function (text) {
       var msg = '';
       try {
         var j = JSON.parse(text);
-        msg = j.error || j.message || '';
-      } catch (e) { msg = text ? text.slice(0, 180) : ''; }
+        msg = serverMessage(j && (j.error || j.message));
+      } catch (e) {
+        var plain = String(text || '').trim();
+        msg = plain && plain.charAt(0) !== '<' ? plain.slice(0, 180) : '';
+      }
       if (!msg) {
         if (res.status === 401) msg = 'Please sign in again.';
         else if (res.status === 403) msg = 'Permission denied.';
-        else if (res.status === 404) msg = 'Not found.';
+        else if (res.status === 404) msg = backendMissingMessage();
         else if (res.status === 413) msg = 'That file is too large.';
         else msg = 'Request failed (HTTP ' + res.status + ').';
       }
@@ -473,8 +486,16 @@
     password = String(password || '');
     if (!email || !password) return Promise.reject(new Error('Enter your e-mail and password.'));
     return rawFetch('/auth/login', { method: 'POST', body: { email: email, password: password } }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok || !data.token) throw new Error((data && data.error) || 'Sign in failed.');
+      return res.text().catch(function () { return ''; }).then(function (text) {
+        var data = {};
+        try { data = JSON.parse(text) || {}; } catch (e) { data = {}; }
+        if (!res.ok || !data.token) {
+          var msg = serverMessage(data.error || data.message);
+          if (!msg && res.status === 401) msg = 'Incorrect e-mail address or password.';
+          if (!msg && (res.status === 404 || (res.ok && !data.token))) msg = backendMissingMessage();
+          if (!msg) msg = 'Sign in failed (HTTP ' + res.status + ').';
+          throw new Error(msg);
+        }
         var session = { token: data.token, user: data.user || { email: email } };
         saveSession(session);
         apiEmitAuth(session.user);
