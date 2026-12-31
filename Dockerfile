@@ -17,7 +17,6 @@ COPY *.html ./
 COPY favicon.ico manifest.webmanifest robots.txt sw.js ./
 
 RUN mkdir -p /data && chown -R node:node /data /app
-VOLUME ["/data"]
 EXPOSE 3000
 
 # Starts as root briefly so it can take ownership of a freshly mounted volume
