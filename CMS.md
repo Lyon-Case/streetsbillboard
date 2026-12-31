@@ -119,7 +119,7 @@ docker run -d --name streets -p 3000:3000 \
   streets-billboard
 ```
 
-- **Railway:** deploy the repo (Dockerfile is detected), attach a **Volume** mounted at `/data`, set `DATA_DIR=/data` plus the admin variables.
+- **Railway:** deploy the repo (Dockerfile is detected), attach a **Volume** mounted at `/data`, set `DATA_DIR=/data` plus the admin variables. The mount path and `DATA_DIR` must be identical. The Dockerfile intentionally has no `VOLUME` instruction because Railway rejects it during Dockerfile validation; persistence is provided by the Railway Volume.
 - **VPS:** run the container above behind Nginx/Caddy with HTTPS, or run `npm start` under `systemd`/`pm2` and set a reverse proxy to port `3000`. Make sure the process has write access to `DATA_DIR`.
 - **SQLite note:** run a **single** app instance. Do not enable multi-instance horizontal scaling against the same SQLite file.
 
