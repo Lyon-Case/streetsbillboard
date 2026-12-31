@@ -637,11 +637,30 @@ export function createAdmin(email, password) {
 
 export function ensureDefaultAdmin() {
   const count = Number(db.prepare('SELECT COUNT(*) AS n FROM admins').get().n);
-  if (count > 0) return null;
   const email = String(process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim().toLowerCase();
+  if (count > 0) {
+    replaceDefaultPassword(email);
+    return null;
+  }
   const password = String(process.env.ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD);
   createAdmin(email, password);
   return email;
+}
+
+/* An account first created without ADMIN_PASSWORD keeps the public default.
+ * Once a real password is configured, swap it in and drop that account's sessions.
+ * Passwords changed to anything else are left alone. */
+function replaceDefaultPassword(email) {
+  const password = String(process.env.ADMIN_PASSWORD || '');
+  const admin = db.prepare('SELECT * FROM admins WHERE email = ?').get(email);
+  if (!admin || !verifyPassword(DEFAULT_ADMIN_PASSWORD, admin.password_hash)) return;
+  if (!password || password === DEFAULT_ADMIN_PASSWORD) {
+    console.warn('  WARNING: the admin still has the default password. Set ADMIN_PASSWORD to a private one.');
+    return;
+  }
+  createAdmin(email, password);
+  db.prepare('DELETE FROM sessions WHERE user_id = ?').run(admin.id);
+  console.log('  Replaced the default administrator password with ADMIN_PASSWORD.');
 }
 
 export function signIn(email, password) {
