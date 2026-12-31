@@ -3,8 +3,9 @@
  * ----------------------------------------------------------------------------
  * Vanilla JS admin SPA (hash routed): Overview, Business Listings, Marketplace
  * Items, Categories (+ marketplace categories), Pricing Plans, Site Content
- * and a Media Library. Runs on Supabase when assets/cms-config.js is filled in,
- * otherwise falls back to a localStorage demo backend (seed data included).
+ * and a Media Library. Runs on the Node.js + SQLite backend (server/) when
+ * assets/cms-config.js is enabled, otherwise falls back to a localStorage demo
+ * backend (seed data included).
  * ========================================================================== */
 (function () {
   'use strict';
@@ -271,7 +272,7 @@
             '<span class="adm-hint" data-upload-status></span>' +
           '</div>' +
           '<input type="text" name="' + esc(name) + '" id="f_' + esc(name) + '" value="' + esc(value) + '" placeholder="https://… or upload a file" data-preview-input autocomplete="off">' +
-          '<span class="adm-hint">' + esc(opts.hint || 'JPG, PNG, WebP, GIF or SVG. Uploads go to Supabase Storage (max 5 MB) — demo mode keeps them in this browser (max 2 MB).') + '</span>' +
+          '<span class="adm-hint">' + esc(opts.hint || 'JPG, PNG, WebP, GIF or SVG. Uploads are stored on the server (max 5 MB) — demo mode keeps them in this browser (max 2 MB).') + '</span>' +
         '</div>' +
       '</div>'
     );
@@ -430,7 +431,7 @@
 
   /* ------------------------------------------------------------ auth / boot */
   function setupLoginUI() {
-    const live = S.adminMode === 'supabase';
+    const live = S.adminMode === 'api';
     const modeEl = $('#adm-login-mode');
     const noticeEl = $('#adm-login-notice');
     const demoWrap = $('#adm-login-demo-wrap');
@@ -438,8 +439,8 @@
     if (!modeEl || !noticeEl || !demoWrap || !submit) return;
     if (live) {
       modeEl.classList.add('live');
-      modeEl.querySelector('span').textContent = 'Live · connected to Supabase';
-      $('#adm-login-lead').textContent = 'Sign in with the administrator account you created in Supabase.';
+      modeEl.querySelector('span').textContent = 'Live · connected to backend';
+      $('#adm-login-lead').textContent = 'Sign in with your Streets Billboard administrator account.';
       noticeEl.hidden = true;
       demoWrap.hidden = true;
       submit.textContent = 'Sign in';
@@ -447,7 +448,7 @@
       modeEl.classList.remove('live');
       modeEl.querySelector('span').textContent = 'Demo mode · browser preview';
       $('#adm-login-lead').textContent = 'Sign in with the Streets Billboard administrator account.';
-      noticeEl.innerHTML = icon('alert') + '<div><strong>Supabase is not connected yet (demo mode)</strong>Sign in with the administrator e-mail and password. Changes are stored in this browser only. To go live, add your Supabase URL and anon key to <code>assets/cms-config.js</code>.</div>';
+      noticeEl.innerHTML = icon('alert') + '<div><strong>Backend is not connected (demo mode)</strong>Sign in with the administrator e-mail and password. Changes are stored in this browser only. To go live, run the Node.js backend (<code>npm start</code>) or set <code>apiBase</code> in <code>assets/cms-config.js</code>.</div>';
       noticeEl.hidden = false;
       demoWrap.hidden = false;
       submit.textContent = 'Sign in to demo';
@@ -483,10 +484,10 @@
     $('#adm-user-email').textContent = email;
     $('#adm-user-email').title = email;
     $('#adm-user-avatar').textContent = email.slice(0, 1).toUpperCase();
-    const live = S.adminMode === 'supabase';
+    const live = S.adminMode === 'api';
     $('#adm-user-role').textContent = live ? 'Administrator' : 'Demo administrator';
     $('#adm-side-mode').classList.toggle('live', live);
-    $('#adm-side-mode-title').textContent = live ? 'Live · Supabase' : 'Demo mode';
+    $('#adm-side-mode-title').textContent = live ? 'Live · connected' : 'Demo mode';
     $('#adm-side-mode-text').textContent = live ? 'Changes go live on the site' : 'Saved in this browser only';
     const pill = $('#adm-mode-pill');
     pill.className = 'adm-pill adm-topbar-hide ' + (live ? 'green' : 'amber');
@@ -640,7 +641,7 @@
     const firstName = /^streetsbillboardbw$/i.test(rawName)
       ? 'Admin'
       : (rawName ? rawName.replace(/\b\w/g, (c) => c.toUpperCase()) : 'Admin');
-    const isDemo = S.adminMode !== 'supabase';
+    const isDemo = S.adminMode !== 'api';
 
     const pubListings = d.listings.filter((l) => l.published !== false).length;
     const pubItems = d.marketplace_items.filter((i) => i.published !== false).length;
@@ -698,7 +699,7 @@
 
       (isDemo
         ? '<div class="adm-notice">' + icon('alert') +
-            '<div class="adm-notice-content"><strong>Demo mode — changes stay in this browser.</strong> You are editing sample content saved in localStorage. To go live, add your Supabase project URL and anon key to <code>assets/cms-config.js</code> and run <code>supabase/schema.sql</code> + <code>supabase/seed.sql</code>. Preview public pages with the demo content by adding <code>?cms=demo</code> to any page URL.</div>' +
+            '<div class="adm-notice-content"><strong>Demo mode — changes stay in this browser.</strong> You are editing sample content saved in localStorage. To go live, start the Node.js + SQLite backend (<code>npm start</code>) or set <code>apiBase</code> in <code>assets/cms-config.js</code> to your server URL. Preview public pages with the demo content by adding <code>?cms=demo</code> to any page URL.</div>' +
             '<div class="adm-notice-actions"><button type="button" class="adm-btn adm-btn-danger-soft adm-btn-sm" data-action="reset-demo">' + icon('refresh') + ' Reset demo data</button></div>' +
           '</div>'
         : '') +
@@ -1010,7 +1011,7 @@
         '<div class="adm-field"><label for="f_posted_at">Posted date &amp; time</label><input type="datetime-local" id="f_posted_at" name="posted_at" value="' + esc(toLocalInput(it.posted_at)) + '"><span class="adm-hint">Used for the “3 hours ago” label and “Newest first” sorting.</span></div>' +
       '</div>' +
       '<fieldset class="adm-fieldset"><legend>Image</legend><div class="adm-form-grid">' +
-        '<div class="adm-field span-2"><label for="f_image_url">Item photo</label>' + uploadWidget({ name: 'image_url', value: it.image_url, hint: 'Recommended 4:3 landscape image (e.g. 800×600). Uploads go to Supabase Storage (max 5 MB) — demo mode keeps them in this browser (max 2 MB).' }) + '</div>' +
+        '<div class="adm-field span-2"><label for="f_image_url">Item photo</label>' + uploadWidget({ name: 'image_url', value: it.image_url, hint: 'Recommended 4:3 landscape image (e.g. 800×600). Uploads are stored on the server (max 5 MB) — demo mode keeps them in this browser (max 2 MB).' }) + '</div>' +
         '<div class="adm-field span-2"><label for="f_image_alt">Image alt text</label><input type="text" id="f_image_alt" name="image_alt" value="' + esc(it.image_alt) + '" placeholder="e.g. MacBook Air M1 for sale in Gaborone"><span class="adm-hint">Defaults to the title if left blank.</span></div>' +
       '</div></fieldset>' +
       '<fieldset class="adm-fieldset"><legend>Seller &amp; location</legend><div class="adm-form-grid">' +
@@ -1211,7 +1212,7 @@
       '<fieldset class="adm-fieldset"><legend>Category page hero</legend><div class="adm-form-grid">' +
         '<div class="adm-field span-2"><label for="f_hero_title">Hero headline</label><input type="text" id="f_hero_title" name="hero_title" value="' + esc(c.hero_title) + '" placeholder="Move With &lt;span class=&quot;accent&quot;&gt;Confidence&lt;/span&gt;"><span class="adm-hint">HTML is allowed — wrap words to highlight in <code>&lt;span class="accent"&gt;…&lt;/span&gt;</code>.</span></div>' +
         '<div class="adm-field span-2"><label for="f_hero_sub">Hero subtext</label><textarea id="f_hero_sub" name="hero_sub" rows="2" placeholder="One or two sentences under the headline">' + esc(c.hero_sub) + '</textarea></div>' +
-        '<div class="adm-field span-2"><label for="f_hero_image">Hero image</label>' + uploadWidget({ name: 'hero_image', value: c.hero_image, hint: 'Wide landscape image (e.g. 1920×1080). Uploads go to Supabase Storage (max 5 MB) — demo mode keeps them in this browser (max 2 MB).' }) + '</div>' +
+        '<div class="adm-field span-2"><label for="f_hero_image">Hero image</label>' + uploadWidget({ name: 'hero_image', value: c.hero_image, hint: 'Wide landscape image (e.g. 1920×1080). Uploads are stored on the server (max 5 MB) — demo mode keeps them in this browser (max 2 MB).' }) + '</div>' +
       '</div></fieldset>' +
       '<fieldset class="adm-fieldset"><legend>Icon</legend>' +
         '<div class="adm-field"><label for="f_icon_svg">Icon SVG markup</label><textarea id="f_icon_svg" name="icon_svg" class="adm-code" rows="4" placeholder="&lt;svg viewBox=&quot;0 0 24 24&quot; …&gt;…&lt;/svg&gt;">' + esc(c.icon_svg) + '</textarea><span class="adm-hint">Inline SVG from the site icon set. Leave untouched to keep the current icon.</span></div>' +
@@ -1285,7 +1286,7 @@
     });
     if (!ok) return;
     try {
-      if (S.adminMode !== 'supabase' && count) {
+      if (S.adminMode !== 'api' && count) {
         const affected = state.data.listings.filter((l) => l.category_slug === slug);
         for (const l of affected) {
           await S.db.update('listings', l.id, { category_slug: null });
@@ -1570,10 +1571,10 @@
       '</div>' +
       (groups.length
         ? cards
-        : '<div class="adm-card"><div class="adm-empty"><div class="adm-empty-icon">' + icon('file') + '</div><h4>No editable content yet</h4><p>Run <code>supabase/seed.sql</code> to load the default page content, or reset the demo data from the Overview.</p></div></div>') +
-      (S.adminMode !== 'supabase'
+        : '<div class="adm-card"><div class="adm-empty"><div class="adm-empty-icon">' + icon('file') + '</div><h4>No editable content yet</h4><p>Run <code>npm run seed</code> on the server to load the default page content, or reset the demo data from the Overview.</p></div></div>') +
+      (S.adminMode !== 'api'
         ? '<div class="adm-notice" style="margin-top:4px;">' + icon('alert') +
-            '<div class="adm-notice-content"><strong>Previewing content changes:</strong> in demo mode, add <code>?cms=demo</code> to any public page URL (e.g. <code>home.html?cms=demo</code>) to see your edits. Once Supabase is connected, changes appear for every visitor automatically.</div>' +
+            '<div class="adm-notice-content"><strong>Previewing content changes:</strong> in demo mode, add <code>?cms=demo</code> to any public page URL (e.g. <code>home.html?cms=demo</code>) to see your edits. Once the backend is connected, changes appear for every visitor automatically.</div>' +
           '</div>'
         : '')
     );
@@ -1623,7 +1624,7 @@
   }
 
   function renderMedia() {
-    const isDemo = S.adminMode !== 'supabase';
+    const isDemo = S.adminMode !== 'api';
     const items = state.media || [];
     const grid = items.length
       ? '<div class="adm-media-grid">' + items.map((m) => {
@@ -1648,7 +1649,7 @@
 
     contentEl.innerHTML =
       '<div class="adm-section-head">' +
-        '<div><h2>Media library</h2><p>' + items.length + ' image' + (items.length === 1 ? '' : 's') + ' in the <code>' + esc(S.config.mediaBucket || 'media') + '</code> storage bucket. Uploads from any form also land here.</p></div>' +
+        '<div><h2>Media library</h2><p>' + items.length + ' image' + (items.length === 1 ? '' : 's') + (isDemo ? ' saved in this browser (demo mode).' : ' uploaded to the server media library.') + ' Uploads from any form also land here.</p></div>' +
         '<div class="adm-section-actions">' +
           '<input type="file" id="adm-media-file" class="adm-file-input" accept="image/*" aria-label="Choose image to upload">' +
           '<button type="button" class="adm-btn adm-btn-primary" data-action="upload-media">' + icon('upload') + ' Upload image</button>' +
@@ -1656,7 +1657,7 @@
       '</div>' +
       (isDemo
         ? '<div class="adm-notice">' + icon('alert') +
-            '<div class="adm-notice-content"><strong>Demo storage:</strong> images uploaded in demo mode are stored in this browser as data URLs (max 2 MB each) and count toward your localStorage limit. Connect Supabase for real uploads up to 5 MB.</div>' +
+            '<div class="adm-notice-content"><strong>Demo storage:</strong> images uploaded in demo mode are stored in this browser as data URLs (max 2 MB each) and count toward your localStorage limit. Connect the backend for real uploads up to 5 MB.</div>' +
           '</div>'
         : '') +
       (state.mediaError

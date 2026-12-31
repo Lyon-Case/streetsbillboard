@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+.env.*
+node_modules
+server/data
+*.db
+*.db-shm
+*.db-wal
+CMS.md

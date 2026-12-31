@@ -1,8 +1,8 @@
 /* ============================================================================
  * Streets Billboard CMS — public page hydration
  * ----------------------------------------------------------------------------
- * Loads live content from window.SBCMS (Supabase when configured, demo mode
- * with ?cms=demo) and re-renders the cards, grids and editable copy on the
+ * Loads live content from window.SBCMS (the Node.js + SQLite backend when
+ * configured, demo mode with ?cms=demo) and re-renders the cards, grids and editable copy on the
  * public pages. If the CMS is not configured (or the request fails) the
  * hand-built static markup is left untouched.
  *

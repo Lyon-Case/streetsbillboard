@@ -3,15 +3,17 @@
  * ----------------------------------------------------------------------------
  * One small client-side adapter with two interchangeable backends:
  *
- *   • "supabase" — Supabase Postgres (REST), Auth and Storage. Used when
- *     assets/cms-config.js holds a Project URL + anon key.
- *   • "demo"     — localStorage only (seed data from assets/cms-seed.js,
- *     uploads stored as data URLs). Used by /StreetsAdmin while Supabase is not
- *     configured, and by public pages when opened with ?cms=demo.
+ *   • "api"  — the custom Streets Billboard Node.js + SQLite backend in
+ *     server/ (REST under /api, token auth, uploads in /uploads). Used when
+ *     assets/cms-config.js has enabled: true (the default) and, for a
+ *     separately hosted frontend, points apiBase at the backend URL.
+ *   • "demo" — localStorage only (seed data from assets/cms-seed.js,
+ *     uploads stored as data URLs). Used by /StreetsAdmin when the backend is
+ *     disabled/unconfigured, and by public pages opened with ?cms=demo.
  *
  * Public API (window.SBCMS):
- *   mode            'static' | 'demo' | 'supabase'   (public pages)
- *   adminMode       'demo' | 'supabase'              (admin app)
+ *   mode            'static' | 'demo' | 'api'   (public pages)
+ *   adminMode       'demo' | 'api'              (admin app)
  *   auth            signIn / signOut / getUser / onChange
  *   db              list / create / update / remove / renameMarketplaceCategory
  *                   / deleteMarketplaceCategory / resetDemo
@@ -25,11 +27,10 @@
   var scriptEl = document.currentScript;
   var ASSET_BASE = scriptEl && scriptEl.src ? scriptEl.src.replace(/cms-store\.js(?:\?.*)?$/, '') : 'assets/';
 
-  var CFG = Object.assign({ supabaseUrl: '', supabaseAnonKey: '', mediaBucket: 'media' }, global.SB_CMS_CONFIG || {});
-  var SUPA_URL = String(CFG.supabaseUrl || '').trim().replace(/\/+$/, '');
-  var ANON_KEY = String(CFG.supabaseAnonKey || '').trim();
-  var BUCKET = String(CFG.mediaBucket || 'media').trim() || 'media';
-  var IS_CONFIGURED = /^https?:\/\/[^\s]+$/i.test(SUPA_URL) && ANON_KEY.length >= 20;
+  var CFG = Object.assign({ apiBase: '', enabled: true, timeoutMs: 15000 }, global.SB_CMS_CONFIG || {});
+  var API_BASE = String(CFG.apiBase || '').trim().replace(/\/+$/, '');
+  var API_URL = (API_BASE || '') + '/api';
+  var IS_CONFIGURED = CFG.enabled !== false && (API_BASE === '' || /^https?:\/\/[^\s]+$/i.test(API_BASE));
 
   var DEMO_DB_KEY = 'sb-cms-demo-db-v1';
   var DEMO_MEDIA_KEY = 'sb-cms-demo-media-v1';
@@ -54,11 +55,11 @@
   }
   function publicMode() {
     if (forceDemo()) return 'demo';
-    return IS_CONFIGURED ? 'supabase' : 'static';
+    return IS_CONFIGURED ? 'api' : 'static';
   }
   function adminMode() {
     if (forceDemo()) return 'demo';
-    return IS_CONFIGURED ? 'supabase' : 'demo';
+    return IS_CONFIGURED ? 'api' : 'demo';
   }
 
   /* ---------------------------------------------------------------- helpers */
@@ -171,7 +172,7 @@
   function writeDemoDb(db, bump) {
     var saved = writeJSON(DEMO_DB_KEY, db);
     if (!saved) {
-      var err = new Error('Browser storage is full. Demo mode keeps uploads and data in localStorage — use smaller images or connect Supabase.');
+      var err = new Error('Browser storage is full. Demo mode keeps uploads and data in localStorage — use smaller images or connect the backend.');
       err.code = 'QUOTA';
       throw err;
     }
@@ -215,9 +216,9 @@
   function emitAuth(user) {
     authListeners.forEach(function (fn) { try { fn(user || null); } catch (e) { /* ignore */ } });
   }
-  // Demo-mode administrator account (used only while Supabase is not connected;
-  // data stays in this browser's localStorage). With Supabase connected, real
-  // Supabase Auth credentials replace this.
+  // Demo-mode administrator account (used only while the backend is disabled;
+  // data stays in this browser's localStorage). With the backend connected,
+  // the Node server's administrator credentials replace this.
   var DEMO_ADMIN_EMAIL = 'streetsbillboardbw@gmail.com';
   var DEMO_ADMIN_PASSWORD = 'StreetsBillboard2026!';
   function demoSignIn(email, password) {
@@ -356,7 +357,7 @@
     return new Promise(function (resolve, reject) {
       if (!file) return reject(new Error('Choose an image file first.'));
       if (!/^image\//i.test(file.type || '')) return reject(new Error('Only image files can be uploaded.'));
-      if (file.size > 2 * 1024 * 1024) return reject(new Error('Demo mode stores uploads in localStorage — please use an image under 2 MB (or connect Supabase for 5 MB uploads).'));
+      if (file.size > 2 * 1024 * 1024) return reject(new Error('Demo mode stores uploads in localStorage — please use an image under 2 MB (or connect the backend for 5 MB uploads).'));
       var reader = new FileReader();
       reader.onerror = function () { reject(new Error('Could not read that file.')); };
       reader.onload = function () {
@@ -371,7 +372,7 @@
           };
           list.unshift(entry);
           if (!writeJSON(DEMO_MEDIA_KEY, list)) {
-            return reject(new Error('Browser storage is full. Use an image URL instead, delete old demo media, or connect Supabase.'));
+            return reject(new Error('Browser storage is full. Use an image URL instead, delete old demo media, or connect the backend.'));
           }
           resolve(entry.url);
         } catch (e) { reject(e); }
@@ -386,290 +387,173 @@
   }
 
   /* =========================================================================
-   * SUPABASE BACKEND (REST + Auth + Storage — no SDK required)
+   * API BACKEND (custom Node.js + SQLite server in server/)
    * ========================================================================= */
-  var sbAuthListeners = [];
+  var apiAuthListeners = [];
   function readSession() {
     var s = readJSON(SESSION_KEY, null);
-    return s && s.access_token ? s : null;
+    return s && s.token ? s : null;
   }
   function saveSession(session) { writeJSON(SESSION_KEY, session); }
   function clearSession() {
     try { global.localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
   }
-  function sbEmitAuth(user) {
-    sbAuthListeners.forEach(function (fn) { try { fn(user || null); } catch (e) { /* ignore */ } });
-  }
-  function parseAuthError(payload, fallback) {
-    var msg = (payload && (payload.error_description || payload.msg || payload.message || payload.error)) || fallback || 'Request failed.';
-    if (/invalid login credentials/i.test(msg)) return 'Incorrect e-mail or password.';
-    if (/email not confirmed/i.test(msg)) return 'This e-mail is not confirmed yet. Confirm the user in Supabase → Authentication → Users.';
-    if (/invalid api key/i.test(msg)) return 'Invalid Supabase anon key in assets/cms-config.js.';
-    return msg;
+  function apiEmitAuth(user) {
+    apiAuthListeners.forEach(function (fn) { try { fn(user || null); } catch (e) { /* ignore */ } });
   }
 
-  function sbRefreshSession() {
-    var session = readSession();
-    if (!session || !session.refresh_token) return Promise.reject(new Error('No active session.'));
-    return fetch(SUPA_URL + '/auth/v1/token?grant_type=refresh_token', {
-      method: 'POST',
-      headers: { apikey: ANON_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: session.refresh_token })
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok || !data.access_token) {
-          clearSession();
-          throw new Error('Your session has expired. Please sign in again.');
-        }
-        var next = {
-          access_token: data.access_token,
-          refresh_token: data.refresh_token || session.refresh_token,
-          expires_at: Date.now() + (Number(data.expires_in) || 3600) * 1000,
-          user: session.user
-        };
-        saveSession(next);
-        return next;
-      });
-    });
-  }
-  function sbValidSession() {
-    var session = readSession();
-    if (!session) return Promise.resolve(null);
-    if (session.expires_at && session.expires_at - 60000 < Date.now()) {
-      return sbRefreshSession().catch(function () { return null; });
-    }
-    return Promise.resolve(session);
-  }
-
-  function sbFetch(path, opts, retry) {
+  function rawFetch(path, opts) {
     opts = opts || {};
-    var sessionPromise = opts.noAuth ? Promise.resolve(null) : sbValidSession();
-    return sessionPromise.then(function (session) {
-      var token = session ? session.access_token : ANON_KEY;
-      var headers = Object.assign({
-        apikey: ANON_KEY,
-        Authorization: 'Bearer ' + token,
-        Accept: 'application/json'
-      }, opts.headers || {});
-      var init = { method: opts.method || 'GET', headers: headers };
-      if (opts.body !== undefined && opts.body !== null) {
-        if (typeof opts.body === 'string' || opts.raw) {
-          init.body = opts.body;
-        } else {
-          headers['Content-Type'] = 'application/json';
-          init.body = JSON.stringify(opts.body);
-        }
+    var headers = Object.assign({ Accept: 'application/json' }, opts.headers || {});
+    var init = { method: opts.method || 'GET', headers: headers };
+    if (opts.body !== undefined && opts.body !== null) {
+      if (opts.raw) {
+        init.body = opts.body;
+      } else {
+        headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(opts.body);
       }
-      return fetch(SUPA_URL + path, init).catch(function () {
-        throw new Error('Network error — could not reach Supabase. Check your connection and assets/cms-config.js.');
-      }).then(function (res) {
-        if (res.status === 401 && retry !== false && session && opts.noAuth !== true) {
-          return sbRefreshSession().then(function () { return sbFetch(path, opts, false); }).catch(function () {
-            clearSession();
-            sbEmitAuth(null);
-            throw new Error('Your session has expired. Please sign in again.');
-          });
-        }
-        return res;
-      });
+    }
+    var timer = null;
+    var controller = null;
+    if (typeof AbortController !== 'undefined') {
+      controller = new AbortController();
+      init.signal = controller.signal;
+      timer = setTimeout(function () { controller.abort(); }, Number(opts.timeoutMs || CFG.timeoutMs) || 15000);
+    }
+    return fetch(API_URL + path, init).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res;
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      if (err && err.name === 'AbortError') throw new Error('The CMS server took too long to respond. Please try again.');
+      throw new Error('Network error — could not reach the CMS server. Make sure the backend is running and assets/cms-config.js points to it.');
     });
   }
 
-  function sbError(res) {
+  function apiError(res) {
     return res.text().catch(function () { return ''; }).then(function (text) {
       var msg = '';
       try {
         var j = JSON.parse(text);
-        msg = j.message || j.error_description || j.msg || j.error || j.hint || '';
-        if (j.code === '23505' || /duplicate key/i.test(msg)) msg = 'A record with that ID or slug already exists.';
-        else if (j.code === '23503') msg = 'Related record is missing or still referenced (check the category / slug).';
-        else if (j.code === '42501' || /row-level security/i.test(msg)) msg = 'Permission denied by Supabase RLS. Make sure this user is listed in public.admins and you ran supabase/schema.sql.';
-        else if (j.code === '42P01' || /does not exist/i.test(msg)) msg = 'Database table missing — run supabase/schema.sql and supabase/seed.sql in the Supabase SQL editor.';
-        else if (j.code === '42703') msg = 'A column is missing — re-run supabase/schema.sql to update the schema.';
-        else if (j.code === '23514') msg = 'A value is out of the allowed range (check rating 0–5, price ≥ 0, condition New/Used).';
+        msg = j.error || j.message || '';
       } catch (e) { msg = text ? text.slice(0, 180) : ''; }
-      if (res.status === 401) msg = msg || 'Not authorised — please sign in again.';
-      if (res.status === 403 && !msg) msg = 'Permission denied — make sure this user is listed in public.admins.';
-      if (res.status === 404 && !msg) msg = 'Not found — check that supabase/schema.sql has been run.';
-      return new Error(msg || ('Request failed (HTTP ' + res.status + ').'));
+      if (!msg) {
+        if (res.status === 401) msg = 'Please sign in again.';
+        else if (res.status === 403) msg = 'Permission denied.';
+        else if (res.status === 404) msg = 'Not found.';
+        else if (res.status === 413) msg = 'That file is too large.';
+        else msg = 'Request failed (HTTP ' + res.status + ').';
+      }
+      return new Error(msg);
     });
   }
 
-  function sbSignIn(email, password) {
+  // Authenticated request used by the admin app.
+  function apiFetch(path, opts) {
+    opts = opts || {};
+    var session = readSession();
+    var headers = Object.assign({}, opts.headers || {});
+    if (session && session.token) headers.Authorization = 'Bearer ' + session.token;
+    return rawFetch(path, Object.assign({}, opts, { headers: headers })).then(function (res) {
+      if (res.status === 401 && session) {
+        clearSession();
+        apiEmitAuth(null);
+        return res.text().catch(function () { return ''; }).then(function () {
+          throw new Error('Your session has expired. Please sign in again.');
+        });
+      }
+      if (!res.ok) return apiError(res).then(function (e) { throw e; });
+      return res;
+    });
+  }
+
+  function apiSignIn(email, password) {
     email = String(email || '').trim();
     password = String(password || '');
     if (!email || !password) return Promise.reject(new Error('Enter your e-mail and password.'));
-    return fetch(SUPA_URL + '/auth/v1/token?grant_type=password', {
-      method: 'POST',
-      headers: { apikey: ANON_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, password: password })
-    }).catch(function () {
-      throw new Error('Network error — could not reach Supabase. Check the URL in assets/cms-config.js.');
-    }).then(function (res) {
+    return rawFetch('/auth/login', { method: 'POST', body: { email: email, password: password } }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok || !data.access_token) throw new Error(parseAuthError(data, 'Sign in failed.'));
-        var session = {
-          access_token: data.access_token,
-          refresh_token: data.refresh_token,
-          expires_at: Date.now() + (Number(data.expires_in) || 3600) * 1000,
-          user: { id: data.user && data.user.id, email: (data.user && data.user.email) || email }
-        };
-        // Confirm this user is listed in public.admins before keeping the session.
-        return fetch(SUPA_URL + '/rest/v1/admins?select=user_id&user_id=eq.' + encodeURIComponent(session.user.id), {
-          headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + session.access_token, Accept: 'application/json' }
-        }).then(function (adminRes) {
-          return adminRes.json().catch(function () { return null; }).then(function (rows) {
-            if (!adminRes.ok || !Array.isArray(rows) || !rows.length) {
-              return fetch(SUPA_URL + '/auth/v1/logout', {
-                method: 'POST',
-                headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + session.access_token }
-              }).catch(function () {}).then(function () {
-                throw new Error('This account is not an administrator. Add its user ID to the public.admins table in Supabase.');
-              });
-            }
-            saveSession(session);
-            sbEmitAuth(session.user);
-            return session.user;
-          });
-        });
+        if (!res.ok || !data.token) throw new Error((data && data.error) || 'Sign in failed.');
+        var session = { token: data.token, user: data.user || { email: email } };
+        saveSession(session);
+        apiEmitAuth(session.user);
+        return session.user;
       });
     });
   }
-  function sbSignOut() {
+  function apiSignOut() {
     var session = readSession();
     clearSession();
-    sbEmitAuth(null);
-    var done = session && session.access_token
-      ? fetch(SUPA_URL + '/auth/v1/logout', { method: 'POST', headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + session.access_token } }).catch(function () {})
-      : Promise.resolve();
-    return done.then(function () { return true; });
+    apiEmitAuth(null);
+    var headers = session && session.token ? { Authorization: 'Bearer ' + session.token } : {};
+    return rawFetch('/auth/logout', { method: 'POST', headers: headers }).catch(function () {}).then(function () {
+      return true;
+    });
   }
-  function sbGetUser() {
+  function apiGetUser() {
     var session = readSession();
     return session && session.user ? session.user : null;
   }
 
-  /* Supabase CRUD ----------------------------------------------------------- */
-  function sbList(table) {
-    var meta = TABLES[table];
-    if (!meta) return Promise.reject(new Error('Unknown table: ' + table));
-    var order = 'order=' + meta.order + '.asc';
-    if (table === 'marketplace_items') order += ',posted_at.desc';
-    return sbFetch('/rest/v1/' + table + '?select=*&' + order).then(function (res) {
-      if (!res.ok) return sbError(res).then(function (e) { throw e; });
+  /* API CRUD ---------------------------------------------------------------- */
+  function apiList(table) {
+    return apiFetch('/db/' + encodeURIComponent(table)).then(function (res) { return res.json(); });
+  }
+  function apiCreate(table, row) {
+    return apiFetch('/db/' + encodeURIComponent(table), { method: 'POST', body: row }).then(function (res) {
       return res.json();
     });
   }
-  function sbCreate(table, row) {
-    return sbFetch('/rest/v1/' + table, {
-      method: 'POST',
-      headers: { Prefer: 'return=representation' },
-      body: row
-    }).then(function (res) {
-      if (!res.ok) return sbError(res).then(function (e) { throw e; });
-      return res.json().then(function (rows) { return rows && rows[0]; });
+  function apiUpdate(table, id, patch) {
+    return apiFetch('/db/' + encodeURIComponent(table) + '/' + encodeURIComponent(id), { method: 'PATCH', body: patch }).then(function (res) {
+      return res.json();
     });
   }
-  function sbUpdate(table, id, patch) {
-    var meta = TABLES[table];
-    if (!meta) return Promise.reject(new Error('Unknown table: ' + table));
-    return sbFetch('/rest/v1/' + table + '?' + meta.pk + '=eq.' + encodeURIComponent(id), {
-      method: 'PATCH',
-      headers: { Prefer: 'return=representation' },
-      body: patch
-    }).then(function (res) {
-      if (!res.ok) return sbError(res).then(function (e) { throw e; });
-      return res.json().then(function (rows) { return rows && rows[0]; });
-    });
-  }
-  function sbRemove(table, id) {
-    var meta = TABLES[table];
-    if (!meta) return Promise.reject(new Error('Unknown table: ' + table));
-    return sbFetch('/rest/v1/' + table + '?' + meta.pk + '=eq.' + encodeURIComponent(id), {
-      method: 'DELETE',
-      headers: { Prefer: 'return=minimal' }
-    }).then(function (res) {
-      if (!res.ok) return sbError(res).then(function (e) { throw e; });
+  function apiRemove(table, id) {
+    return apiFetch('/db/' + encodeURIComponent(table) + '/' + encodeURIComponent(id), { method: 'DELETE' }).then(function () {
       return true;
     });
   }
-  function sbRenameMarketplaceCategory(oldName, newName) {
-    return sbUpdate('marketplace_categories', oldName, { name: newName });
+  function apiRenameMarketplaceCategory(oldName, newName) {
+    return apiUpdate('marketplace_categories', oldName, { name: newName });
   }
-  function sbDeleteMarketplaceCategory(name) {
-    return sbRemove('marketplace_categories', name);
+  function apiDeleteMarketplaceCategory(name) {
+    return apiRemove('marketplace_categories', name);
   }
 
-  /* Supabase Storage -------------------------------------------------------- */
-  function encPath(path) {
-    return String(path).split('/').map(encodeURIComponent).join('/');
-  }
-  function safeFileName(name) {
-    var base = String(name || 'image').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
-    if (!base) base = 'image';
-    return base.slice(-60);
-  }
-  function sbUpload(file, folder) {
-    folder = folder || 'uploads';
+  /* API media library ------------------------------------------------------- */
+  function apiUpload(file) {
     if (!file) return Promise.reject(new Error('Choose an image file first.'));
     if (!/^image\//i.test(file.type || '')) return Promise.reject(new Error('Only image files (JPG, PNG, WebP, GIF, SVG, AVIF) can be uploaded.'));
     if (file.size > 5 * 1024 * 1024) return Promise.reject(new Error('Image is too large — the limit is 5 MB.'));
-    return sbValidSession().then(function (session) {
-      if (!session) throw new Error('Please sign in again to upload images.');
-      var path = folder + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '-' + safeFileName(file.name);
-      var headers = {
-        apikey: ANON_KEY,
-        Authorization: 'Bearer ' + session.access_token,
-        'Content-Type': file.type || 'application/octet-stream',
-        'x-upsert': 'true',
-        'cache-control': '3600'
-      };
-      return fetch(SUPA_URL + '/storage/v1/object/' + BUCKET + '/' + encPath(path), {
-        method: 'POST', headers: headers, body: file
-      }).then(function (res) {
-        if (!res.ok) {
-          return res.text().catch(function () { return ''; }).then(function (t) {
-            var msg = 'Upload failed (HTTP ' + res.status + ').';
-            if (/bucket/i.test(t) || res.status === 404) msg = 'Storage bucket "' + BUCKET + '" was not found — run supabase/schema.sql to create it.';
-            else if (res.status === 403 || /row-level security|not authorized/i.test(t)) msg = 'Upload blocked by storage policies — make sure this user is in public.admins and re-run supabase/schema.sql.';
-            else if (/size|too large/i.test(t)) msg = 'Image is too large for this bucket (5 MB limit).';
-            throw new Error(msg);
-          });
-        }
-        return SUPA_URL + '/storage/v1/object/public/' + BUCKET + '/' + encPath(path);
-      });
-    });
-  }
-  function sbListMedia() {
-    // Uploads are stored in the "uploads" folder of the bucket.
-    return sbFetch('/storage/v1/object/list/' + BUCKET, {
+    var session = readSession();
+    if (!session || !session.token) return Promise.reject(new Error('Please sign in again to upload images.'));
+    return rawFetch('/media?name=' + encodeURIComponent(file.name || 'image'), {
       method: 'POST',
-      body: { prefix: 'uploads', limit: 100, offset: 0, sortBy: { column: 'created_at', order: 'desc' } }
+      raw: true,
+      body: file,
+      timeoutMs: 60000,
+      headers: {
+        'Content-Type': file.type || 'application/octet-stream',
+        Authorization: 'Bearer ' + session.token
+      }
     }).then(function (res) {
-      if (!res.ok) return sbError(res).then(function (e) { throw e; });
-      return res.json();
-    }).then(function (items) {
-      return (items || []).filter(function (it) {
-        if (!it || !it.name || it.name === '.emptyFolderPlaceholder') return false;
-        return Boolean(it.id) || Boolean(it.metadata && typeof it.metadata === 'object' && Object.keys(it.metadata).length);
-      }).map(function (it) {
-          var full = 'uploads/' + it.name;
-          return {
-            name: full,
-            url: SUPA_URL + '/storage/v1/object/public/' + BUCKET + '/' + encPath(full),
-            created_at: it.created_at || it.updated_at || null,
-            size: it.metadata && (it.metadata.size || it.metadata.contentLength) || null,
-            demo: false
-          };
-        });
+      if (res.status === 401) {
+        clearSession();
+        apiEmitAuth(null);
+        throw new Error('Your session has expired. Please sign in again.');
+      }
+      if (!res.ok) return apiError(res).then(function (e) { throw e; });
+      return res.json().then(function (item) { return item && item.url; });
     });
   }
-  function sbRemoveMedia(name) {
-    return sbFetch('/storage/v1/object/' + BUCKET, {
-      method: 'DELETE',
-      body: { prefixes: [name] }
-    }).then(function (res) {
-      if (!res.ok) return sbError(res).then(function (e) { throw e; });
+  function apiListMedia() {
+    return apiFetch('/media').then(function (res) { return res.json(); });
+  }
+  function apiRemoveMedia(name) {
+    if (!name) return Promise.reject(new Error('Missing image name.'));
+    return apiFetch('/media?name=' + encodeURIComponent(name), { method: 'DELETE' }).then(function () {
       return true;
     });
   }
@@ -688,25 +572,10 @@
     };
   }
 
-  function sbGetPublic() {
-    var queries = {
-      categories: '/rest/v1/categories?select=*&published=eq.true&order=sort_order.asc',
-      listings: '/rest/v1/listings?select=*&published=eq.true&order=sort_order.asc',
-      marketplace_categories: '/rest/v1/marketplace_categories?select=*&order=sort_order.asc',
-      marketplace_items: '/rest/v1/marketplace_items?select=*&published=eq.true&order=sort_order.asc',
-      pricing_plans: '/rest/v1/pricing_plans?select=*&active=eq.true&order=sort_order.asc',
-      site_settings: '/rest/v1/site_settings?select=*&order=sort_order.asc'
-    };
-    var keys = Object.keys(queries);
-    return Promise.all(keys.map(function (k) {
-      return sbFetch(queries[k], { noAuth: true }).then(function (res) {
-        if (!res.ok) throw new Error('Public content request failed (' + res.status + ') for ' + k);
-        return res.json();
-      });
-    })).then(function (results) {
-      var out = {};
-      keys.forEach(function (k, i) { out[k] = results[i] || []; });
-      return out;
+  function apiGetPublic() {
+    return rawFetch('/public').then(function (res) {
+      if (!res.ok) return apiError(res).then(function (e) { throw e; });
+      return res.json();
     });
   }
 
@@ -719,13 +588,13 @@
     if (!force) {
       try {
         var cached = readJSON(PUBLIC_CACHE_KEY, null);
-        if (cached && cached.url === SUPA_URL && cached.data && (Date.now() - cached.at) < PUBLIC_CACHE_TTL) {
+        if (cached && cached.url === API_URL && cached.data && (Date.now() - cached.at) < PUBLIC_CACHE_TTL) {
           return Promise.resolve(cached.data);
         }
       } catch (e) { /* ignore */ }
     }
-    return sbGetPublic().then(function (data) {
-      try { global.sessionStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({ at: Date.now(), url: SUPA_URL, data: data })); } catch (e) { /* ignore */ }
+    return apiGetPublic().then(function (data) {
+      try { global.sessionStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({ at: Date.now(), url: API_URL, data: data })); } catch (e) { /* ignore */ }
       return data;
     });
   }
@@ -752,43 +621,61 @@
   /* =========================================================================
    * PUBLIC SURFACE
    * ========================================================================= */
-  var isDemo = function () { return publicMode() === 'demo'; };
-  var isSupaAdmin = function () { return adminMode() === 'supabase'; };
+  /* Live updates while a demo tab is open (BroadcastChannel + storage event) */
+  var externalListeners = [];
+  function fireExternalChange() {
+    externalListeners.forEach(function (fn) { try { fn(); } catch (e) { /* ignore */ } });
+  }
+  function onExternalChange(fn) {
+    if (typeof fn !== 'function') return;
+    externalListeners.push(fn);
+    if (externalListeners.length > 1) return;
+    var ch = getDemoChannel();
+    if (ch) ch.addEventListener('message', function (ev) { if (ev && ev.data && ev.data.type === 'change') fireExternalChange(); });
+    global.addEventListener('storage', function (ev) {
+      if (ev && (ev.key === DEMO_REV_KEY || ev.key === DEMO_DB_KEY)) fireExternalChange();
+    });
+  }
+
+  /* =========================================================================
+   * PUBLIC SURFACE
+   * ========================================================================= */
+  var isApiAdmin = function () { return adminMode() === 'api'; };
 
   var SBCMS = {
-    version: '1.0.0',
-    config: { supabaseUrl: SUPA_URL, mediaBucket: BUCKET, configured: IS_CONFIGURED },
+    version: '1.1.0',
+    config: { apiBase: API_BASE, apiUrl: API_URL, configured: IS_CONFIGURED, enabled: IS_CONFIGURED },
     slugify: slugify,
     uid: uid,
     onExternalChange: onExternalChange,
     auth: {
-      signIn: function (email, password) { return isSupaAdmin() ? sbSignIn(email, password) : demoSignIn(email, password); },
-      signOut: function () { return isSupaAdmin() ? sbSignOut() : demoSignOut(); },
-      getUser: function () { return isSupaAdmin() ? sbGetUser() : demoGetUser(); },
+      signIn: function (email, password) { return isApiAdmin() ? apiSignIn(email, password) : demoSignIn(email, password); },
+      signOut: function () { return isApiAdmin() ? apiSignOut() : demoSignOut(); },
+      getUser: function () { return isApiAdmin() ? apiGetUser() : demoGetUser(); },
       onChange: function (fn) {
         if (typeof fn !== 'function') return;
-        if (isSupaAdmin()) sbAuthListeners.push(fn); else authListeners.push(fn);
+        if (isApiAdmin()) apiAuthListeners.push(fn); else authListeners.push(fn);
       }
     },
     db: {
-      list: function (table) { return isSupaAdmin() ? sbList(table) : demoList(table); },
-      create: function (table, row) { return isSupaAdmin() ? sbCreate(table, row) : demoCreate(table, row); },
-      update: function (table, id, patch) { return isSupaAdmin() ? sbUpdate(table, id, patch) : demoUpdate(table, id, patch); },
-      remove: function (table, id) { return isSupaAdmin() ? sbRemove(table, id) : demoRemove(table, id); },
+      list: function (table) { return isApiAdmin() ? apiList(table) : demoList(table); },
+      create: function (table, row) { return isApiAdmin() ? apiCreate(table, row) : demoCreate(table, row); },
+      update: function (table, id, patch) { return isApiAdmin() ? apiUpdate(table, id, patch) : demoUpdate(table, id, patch); },
+      remove: function (table, id) { return isApiAdmin() ? apiRemove(table, id) : demoRemove(table, id); },
       renameMarketplaceCategory: function (oldName, newName) {
-        return isSupaAdmin() ? sbRenameMarketplaceCategory(oldName, newName) : demoRenameMarketplaceCategory(oldName, newName);
+        return isApiAdmin() ? apiRenameMarketplaceCategory(oldName, newName) : demoRenameMarketplaceCategory(oldName, newName);
       },
       deleteMarketplaceCategory: function (name) {
-        return isSupaAdmin() ? sbDeleteMarketplaceCategory(name) : demoDeleteMarketplaceCategory(name);
+        return isApiAdmin() ? apiDeleteMarketplaceCategory(name) : demoDeleteMarketplaceCategory(name);
       },
       resetDemo: resetDemo
     },
     storage: {
-      upload: function (file, folder) { return isSupaAdmin() ? sbUpload(file, folder) : demoUpload(file); },
-      listMedia: function () { return isSupaAdmin() ? sbListMedia() : Promise.resolve(demoMediaList()); },
+      upload: function (file, folder) { return isApiAdmin() ? apiUpload(file, folder) : demoUpload(file); },
+      listMedia: function () { return isApiAdmin() ? apiListMedia() : Promise.resolve(demoMediaList()); },
       removeMedia: function (item) {
         var name = typeof item === 'string' ? item : (item && item.name);
-        return isSupaAdmin() ? sbRemoveMedia(name) : demoRemoveMedia(name);
+        return isApiAdmin() ? apiRemoveMedia(name) : demoRemoveMedia(name);
       }
     },
     'public': {
@@ -799,7 +686,8 @@
 
   Object.defineProperty(SBCMS, 'mode', { get: publicMode, enumerable: true });
   Object.defineProperty(SBCMS, 'adminMode', { get: adminMode, enumerable: true });
-  // Demo-mode administrator credentials (only used when Supabase is not configured).
+  // Demo-mode administrator credentials (only used when the backend is disabled
+  // or ?cms=demo is present). Live sign-in is checked by the Node server.
   SBCMS.demoAccount = { email: DEMO_ADMIN_EMAIL, password: DEMO_ADMIN_PASSWORD };
 
   global.SBCMS = SBCMS;

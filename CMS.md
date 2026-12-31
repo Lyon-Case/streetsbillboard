@@ -1,8 +1,10 @@
 # Streets Billboard CMS
 
-A lightweight content management system for the Streets Billboard site. It manages **business listings, marketplace items and categories, business categories, pricing plans, page copy and images** from a single unlisted admin app (`/StreetsAdmin`) backed by [Supabase](https://supabase.com) (Postgres + Auth + Storage).
+A lightweight content management system for the Streets Billboard site. It manages **business listings, marketplace items and categories, business categories, pricing plans, page copy and images** from one unlisted admin app at **`/StreetsAdmin`**.
 
-The public pages stay plain static HTML. When Supabase is configured they fetch the live content and re-render themselves; when it is not configured (or unreachable) they simply keep the hand-built static content, so the site never breaks.
+The backend is a **custom Node.js + SQLite server** in [`server/`](server/) with **zero npm dependencies** (Node's built-in `node:sqlite`). The same server also serves the static website, so one deployment runs the public site, the API and the admin app.
+
+Public pages stay plain static HTML. When the backend is connected they fetch live content from `/api/public` and re-render themselves; when it is disabled or unreachable they keep the hand-built static content.
 
 ---
 
@@ -10,139 +12,234 @@ The public pages stay plain static HTML. When Supabase is configured they fetch 
 
 | Mode | When | What happens |
 | --- | --- | --- |
-| **Static** | `assets/cms-config.js` is empty | Public pages keep their built-in content. No network calls. |
-| **Demo** | `/StreetsAdmin` with no Supabase config, or any public page with `?cms=demo` | Everything is stored in this browser's `localStorage`, seeded with the sample content. Great for trying the CMS or previewing edits without a backend. |
-| **Supabase** | `assets/cms-config.js` has a Project URL + anon key | Live content from Postgres, real auth and Storage uploads. Changes appear for every visitor. |
+| **Live (API)** | `assets/cms-config.js` has `enabled: true` (default) and the Node server is running | Public pages fetch published content from `/api/public`. `/StreetsAdmin` signs in against the server and saves to SQLite. Uploads go to `DATA_DIR/uploads`. |
+| **Demo** | `/StreetsAdmin` or any public page with `?cms=demo`, or `enabled: false` in `assets/cms-config.js` | Everything is stored in this browser's `localStorage` (seeded from `assets/cms-seed.js`; uploads as data URLs, max 2 MB). Nothing is shared with visitors. |
+| **Static** | `enabled: false` and no `?cms=demo` | Public pages keep their built-in HTML content. `/StreetsAdmin` runs in demo mode. |
 
-### Try it now (demo mode)
-
-1. Open **`/StreetsAdmin`** (`StreetsAdmin/index.html`) and sign in with the demo administrator account:
-   - **E-mail:** `streetsbillboardbw@gmail.com`
-   - **Password:** `StreetsBillboard2026!`
-   - (Or just click **One-click demo login**, which fills these in for you.)
-2. Edit anything — add a listing, change a price, rewrite the home headline.
-3. Preview the public site by adding **`?cms=demo`** to any page URL, e.g. `home.html?cms=demo`, `marketplace.html?cms=demo`, `categories/food-restaurants.html?cms=demo`, `category.html?slug=<slug>&cms=demo`.
-   - Open the admin and the public page in two tabs: demo edits refresh the open public page live.
-4. To restore the sample content, use **Reset demo data** on the admin Overview.
-
-Demo data lives in `localStorage` under `sb-cms-demo-db-v1` (content), `sb-cms-demo-media-v1` (uploaded images as data URLs, max 2 MB each) and `sb-cms-demo-user-v1` (session). It is per browser/device and never touches the real site.
+> While the backend is unreachable, public pages simply keep their static content. If the site is being hosted frontend-only (e.g. GitHub Pages) with no backend, set `enabled: false` in `assets/cms-config.js`.
 
 ---
 
-## Connect Supabase (go live)
+## Quick start (local)
 
-1. **Create a project** at [supabase.com](https://supabase.com) (free tier is enough to start).
-2. **Create the database.** In the Supabase dashboard open **SQL Editor** and run, in order:
-   1. `supabase/schema.sql` — tables, indexes, `updated_at` triggers, Row Level Security policies, the public `media` storage bucket and its policies.
-   2. `supabase/seed.sql` — the current site content (36 listings, 47 marketplace items, 11 marketplace categories, 12 business categories, 4 pricing plans, 25 editable copy fields). Safe to re-run.
-3. **Create the admin user.** Go to **Authentication → Users → Add user**, enter **`streetsbillboardbw@gmail.com`** and a password you choose, and enable **Auto Confirm User** (or confirm the user afterwards). Open the user and copy its **UUID**.
-4. **Grant admin access.** In the SQL Editor run:
+Requirements: **Node.js 22.5 or newer** (uses the built-in `node:sqlite` module; no `npm install` needed).
 
-   ```sql
-   insert into public.admins (user_id) values ('<paste-user-uuid-here>') on conflict do nothing;
-   ```
-
-   Only users listed in `public.admins` can write content. Everyone else can only read published rows.
-5. **Point the site at the project.** Open **Project Settings → API** and copy the **Project URL** and **anon public** key into `assets/cms-config.js`:
-
-   ```js
-   window.SB_CMS_CONFIG = {
-     supabaseUrl: 'https://YOUR-PROJECT.supabase.co',
-     supabaseAnonKey: 'eyJhbGciOi...',
-     mediaBucket: 'media'
-   };
-   ```
-6. **Sign in** at `/StreetsAdmin` with **`streetsbillboardbw@gmail.com`** and the password you set in Supabase. The login screen shows a green “Live · connected to Supabase” pill when the config is valid. From then on the demo password above no longer works — Supabase Auth handles sign-in.
-
-Deploy the updated `assets/cms-config.js` together with the site. The anon key is designed to be public — Row Level Security is what protects writes.
-
-### What the schema creates
-
-| Table | Purpose |
-| --- | --- |
-| `categories` | Business categories (slug PK, card text, icon SVG, hero title/sub/image, sort order, published). |
-| `listings` | Business listings (UUID PK, unique slug, category FK, description, image, badge, rating, reviews, tags, location, phone/WhatsApp/website, `featured`, `top_rated`, `published`, sort order). |
-| `marketplace_categories` | Marketplace filter chips (name PK, sort order). |
-| `marketplace_items` | Marketplace items (text id PK, title, price, condition, category FK, seller, location, badge, negotiable, description, image, `posted_at`, `published`, sort order). |
-| `pricing_plans` | Pricing cards (text id PK, monthly/annual price, description, features, `popular`, CTA label + WhatsApp message, `active`, sort order). |
-| `site_settings` | Editable page copy as `key` → `value` rows grouped by page. |
-| `admins` | UUIDs of auth users allowed to write. |
-
-A private `public.is_admin()` helper function backs the RLS policies. Storage bucket `media` is public-read, 5 MB limit, image MIME types only; uploads from the admin land in the `uploads/` folder.
-
----
-
-## Using the admin
-
-Open `/StreetsAdmin` (`StreetsAdmin/index.html`). The page is unlisted: there is no Admin link anywhere on the public site, it carries `noindex, nofollow`, and `robots.txt` disallows it. Only users signed in as an admin (listed in `public.admins`) can change content; everyone else sees only the sign-in screen.
-
-| Section | What you can do |
-| --- | --- |
-| **Overview** | Counts, recent marketplace items, category bars, quick actions, demo notice / **Reset demo data**. |
-| **Listings** | Create, edit, delete, search and filter business listings. Toggle **Published** inline (draft listings disappear from the public site immediately). **Top rated** listings appear in the home page “Top Rated” grid; **badge** text (e.g. “Featured”) shows on the card. Upload an image or paste a URL. |
-| **Marketplace** | Create, edit, delete and publish/unpublish marketplace items. Fields include price, condition (New/Used), negotiable, category, badge, seller, location, description, image and posting date. Items are ordered newest first on the public page. |
-| **Categories** | **Business categories**: edit name, card description, count label, sort order, hero headline/sub/image, icon SVG and published state; add new categories. **Marketplace categories**: add, rename (items follow automatically) and delete (items stay, uncategorised). |
-| **Pricing Plans** | Edit or add plans: name, description, monthly + annual price, features (one per line), “Most Popular” flag, button label, pre-filled WhatsApp message, active toggle, sort order. The monthly/annual switch on the home page reads both price columns. |
-| **Site Content** | Plain-text / HTML fields grouped by page (Home, Marketplace, How It Works). Save a group to publish. Leaving an optional field (label, subtext, note) empty hides that element on the page. HTML fields (home hero headline, marketplace hero title, category hero headline) accept markup such as `<span class="accent">…</span>` and `<br>`. |
-| **Media Library** | Upload images, copy their URL, delete them. Uploads from any form also appear here. Supabase limit is 5 MB per image; demo mode stores images in the browser (max 2 MB). |
-
-Small conveniences:
-
-- **Search / filter** in Listings and Marketplace, plus category and status filters.
-- **Publish toggles** save instantly with a toast.
-- **Copy URL** on media cards.
-- **View site** / **Open page** shortcuts in the header and section heads.
-- **Refresh** button reloads all data from the backend.
-
-### How categories map to pages
-
-- The **12 built-in categories** have hand-built pages at `categories/<slug>.html` (e.g. `categories/food-restaurants.html`). Editing them in the admin updates those pages live (hero image/headline/subtext, listings, “other categories” grid, page title).
-- **New categories** added in the admin get an automatic page at **`category.html?slug=<slug>`** — no code needed. Cards on the home page, All Categories page and category pages link there automatically.
-- If a built-in category is unpublished or deleted, its static page falls back to its original hand-built content. A deleted or unknown slug on `category.html` shows a “Category not found” state with links to all categories.
-- Deleting a business category keeps its listings (they move to “No category”). Deleting a marketplace category keeps its items (they become uncategorised).
-- Without a CMS configured (static mode), `category.html` redirects built-in slugs to their `categories/<slug>.html` page and anything else to `all-categories.html`.
-
-### Where content appears on the public site
-
-| Admin data | Public location |
-| --- | --- |
-| Categories (published) | Home category grid, All Categories grid, “Explore Other Categories” on category pages, category page hero. |
-| Listings with **Top rated** | Home “Top Rated” grid (if none are flagged, the first 12 published listings are used). |
-| Listings by category | Their category page (`categories/<slug>.html` or `category.html?slug=<slug>`). |
-| Pricing plans (active) | Home pricing grid; monthly/annual toggle uses `data-monthly` / `data-annual`. |
-| Marketplace items (published) | Marketplace grid, chips, filters, search, sort, saved items and detail popup. |
-| Marketplace categories | Marketplace filter chips (in sort order). |
-| Site settings → Home | Hero badge/title/subtext, section labels/headings/subtexts for Categories, Listings and Pricing, annual billing note, home “Get Your Business Listed” CTA. |
-| Site settings → Marketplace | Hero label/title/subtext and the “Got something to sell?” band. |
-| Site settings → How It Works | “List Your Business” CTA label/heading/text on `how-it-works.html`. |
-
-`contact.html` is not hydrated — it only carries the shared header/footer and the Admin link.
-
----
-
-## How it works (for developers)
-
-```
-assets/cms-config.js   Supabase URL + anon key (edit this to go live)
-assets/cms-store.js    window.SBCMS — auth, db, storage, public data loader (Supabase + demo backends)
-assets/cms-public.js   Public page hydration (re-renders cards, grids, copy on load and on live updates)
-assets/cms-seed.js     Sample content (window.SB_CMS_SEED) + assets/cms-seed.json (same data as JSON)
-assets/admin.css/.js   Admin app (StreetsAdmin/index.html, served at /StreetsAdmin)
-supabase/schema.sql    Tables, RLS, storage bucket
-supabase/seed.sql      Sample content as SQL
-category.html          Generic category page for categories created in the CMS
+```bash
+npm start
 ```
 
-- **Scripts on public pages:** every public page except `contact.html` loads `cms-config.js`, `cms-store.js`, `cms-public.js` before `</body>`. Page scripts (`category.js`, `marketplace.js`, inline home script) expose `window.SBCMS_PAGE.refresh()` so card event handling, filtering and modals keep working after the CMS re-renders the DOM.
-- **Static fallback:** `cms-public.js` exits immediately when `SBCMS.mode === 'static'`. In Supabase mode, failed requests log a console warning and leave the static markup in place.
-- **Caching:** Supabase public data is cached in `sessionStorage` (`sb-cms-public-cache-v1`) for 30 seconds. Demo mode always reads fresh data. `SBCMS.public.clearCache()` clears it.
-- **Live refresh:** in demo mode the admin broadcasts changes (BroadcastChannel `sb-cms-demo` + a `sb-cms-demo-rev-v1` storage event); open public pages clear the cache and re-hydrate. In Supabase mode, changes appear on the next page load (or after the 30 s cache expires).
-- **Storage:** uploads go to the `media` bucket under `uploads/<timestamp>-<random>-<filename>`. `SBCMS.storage.listMedia()` lists that folder; `removeMedia()` deletes a file.
-- **Service worker:** `sw.js` precaches the public pages, `StreetsAdmin/index.html`, `category.html` and the CMS scripts. `assets/cms-config.js` and `assets/cms-seed.*` are deliberately **not** intercepted by the service worker, so config/seed edits take effect on the next load. Bump `CACHE_NAME` in `sw.js` whenever you deploy changes to cached assets.
+Open **http://localhost:3000** for the site and **http://localhost:3000/StreetsAdmin** for the admin app.
 
-### Re-seeding
+On first start the server automatically:
 
-`supabase/seed.sql` upserts every row by primary key and does not delete anything you created afterwards — safe to re-run after pulling updates. `Reset demo data` only affects demo mode (`localStorage`).
+1. Creates `server/data/streetsbillboard.db` (SQLite) and seeds it from `assets/cms-seed.json` if empty.
+2. Creates the first administrator account from `ADMIN_EMAIL` / `ADMIN_PASSWORD`, defaulting to:
+
+| | |
+| --- | --- |
+| **URL** | `/StreetsAdmin` |
+| **E-mail** | `streetsbillboardbw@gmail.com` |
+| **Password** | `StreetsBillboard2026!` |
+
+**Change this password before going live** — set `ADMIN_PASSWORD` in the environment before the first start (or run `npm run set-admin -- <email> <new-password>` at any time; it updates the existing account). The default password is only used when the `admins` table is empty.
+
+### Demo mode
+
+Append `?cms=demo` to the admin URL (`/StreetsAdmin/?cms=demo`) or to any public page (`/home.html?cms=demo`). Demo mode works even without the backend (e.g. opening files via a static server). In demo mode:
+
+- Admin login uses the same demo account: `streetsbillboardbw@gmail.com` / `StreetsBillboard2026!` (or click **One-click demo login**).
+- Changes are stored in this browser only under `sb-cms-demo-db-v1` (content), `sb-cms-demo-media-v1` (uploads) and `sb-cms-demo-user-v1` (session).
+- **Reset demo data** in the admin Overview restores the sample content.
+
+---
+
+## Configuration — `assets/cms-config.js`
+
+```js
+window.SB_CMS_CONFIG = {
+  enabled: true,   // false = static site + demo admin (no network calls)
+  apiBase: '',     // '' = same origin, or 'https://your-backend.example.com'
+  timeoutMs: 15000
+};
+```
+
+- **Same-origin deployment (recommended):** the Node server serves both the site and `/api`, so leave `apiBase: ''`.
+- **Separate frontend and backend:** host the static files elsewhere (e.g. GitHub Pages) and set `apiBase` to the backend's public HTTPS URL (no trailing slash). Then set `CORS_ORIGIN` on the server to the frontend origin(s) and restart. Uploaded image URLs are generated as absolute URLs from the request host (or `PUBLIC_BASE_URL`).
+- **Static-only hosting:** set `enabled: false` so public pages don't attempt API calls and the admin stays in demo mode.
+
+The service worker never caches `cms-config.js` or `/api/*` responses.
+
+---
+
+## Server environment variables
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `3000` | HTTP port (hosts usually set this automatically). |
+| `HOST` | `0.0.0.0` | Interface to bind. |
+| `DATA_DIR` | `server/data` | Folder for `streetsbillboard.db` and `uploads/`. Point this at a persistent disk in production. |
+| `ADMIN_EMAIL` | `streetsbillboardbw@gmail.com` | E-mail used only when creating the very first admin (empty `admins` table). |
+| `ADMIN_PASSWORD` | `StreetsBillboard2026!` | Password used only when creating the very first admin. **Set this in production.** |
+| `PUBLIC_BASE_URL` | derived from request | Public origin used when building uploaded image URLs, e.g. `https://streets-billboard.onrender.com`. Set it if the server sits behind a proxy that does not forward the public host/proto. |
+| `CORS_ORIGIN` | _(none)_ | Comma-separated allowed frontend origins for cross-origin API use, e.g. `https://lyon-case.github.io,https://streetsbillboard.com` (or `*` for any — not recommended with token auth). Not needed for same-origin deployments. |
+| `LOG_REQUESTS` | `1` | Set to `0` to silence API request logs. |
+
+You can keep these in a `.env` file locally (see `.env.example`) and run `node --env-file=.env server/index.js`, or set them in your host's dashboard.
+
+---
+
+## Deploying to a cloud host
+
+The server is a standard Node process with **no build step and no npm dependencies**, so it runs on Render, Railway, Fly.io, a VPS, or Docker. The only hard requirement is **persistent storage for `DATA_DIR`** — SQLite and uploaded images live there. Without a persistent disk, data resets whenever the instance restarts/redeploys.
+
+### Render (Web Service)
+
+1. Push this repository to GitHub, then in Render choose **New → Web Service** and connect it.
+2. Runtime: **Node** (set `NODE_VERSION=22.18.0` or newer 22.x), Build Command: `npm install` (no-op) or leave empty, Start Command: `npm start`.
+3. Add a **Disk** (e.g. name `streets-data`, mount path `/var/data`, 1 GB). Free instances cannot attach disks — use a paid instance or a VPS/Railway volume.
+4. Environment variables:
+   - `DATA_DIR=/var/data`
+   - `ADMIN_EMAIL=streetsbillboardbw@gmail.com`
+   - `ADMIN_PASSWORD=<a strong password you choose>`
+   - `PUBLIC_BASE_URL=https://<your-service>.onrender.com` (optional if Render forwards the host correctly)
+5. Health check path: `/api/health`.
+6. Deploy, open `https://<your-service>.onrender.com/StreetsAdmin`, and sign in.
+
+### Railway / VPS / Docker
+
+A `Dockerfile` is included:
+
+```bash
+docker build -t streets-billboard .
+docker run -d --name streets -p 3000:3000 \
+  -v streets-data:/data \
+  -e DATA_DIR=/data \
+  -e ADMIN_EMAIL=streetsbillboardbw@gmail.com \
+  -e ADMIN_PASSWORD='choose-a-strong-password' \
+  streets-billboard
+```
+
+- **Railway:** deploy the repo (Dockerfile is detected), attach a **Volume** mounted at `/data`, set `DATA_DIR=/data` plus the admin variables.
+- **VPS:** run the container above behind Nginx/Caddy with HTTPS, or run `npm start` under `systemd`/`pm2` and set a reverse proxy to port `3000`. Make sure the process has write access to `DATA_DIR`.
+- **SQLite note:** run a **single** app instance. Do not enable multi-instance horizontal scaling against the same SQLite file.
+
+### Backups
+
+Everything that changes is inside `DATA_DIR`:
+
+- `streetsbillboard.db` (plus `-wal` / `-shm` while running) — all content and admin accounts.
+- `uploads/` — uploaded images.
+
+Stop the server (or use `sqlite3 .backup`) and copy `DATA_DIR` to back it up. To restore, put the files back and start the server.
+
+---
+
+## Admin accounts
+
+- `npm run set-admin -- <email> <password>` creates the account or updates its password (password must be at least 6 characters). Run it where the database lives (set `DATA_DIR` first if using a custom path).
+- `node server/cli.js list-admins` lists admin accounts.
+- There is no public sign-up. Sessions are random 256-bit tokens, stored hashed in SQLite, valid for 30 days; sign out revokes the token. Sign-in attempts are rate-limited (20 failures per 15 minutes per IP).
+- `/StreetsAdmin` is unlisted (no links on the public site), has `noindex, nofollow`, `X-Robots-Tag: noindex, nofollow`, and `robots.txt` disallows `/StreetsAdmin`. It requires valid credentials to read or change anything.
+- Forgot password: run `npm run set-admin -- streetsbillboardbw@gmail.com 'new-password'`.
+
+---
+
+## Managing content
+
+The admin app (`/StreetsAdmin`) has these sections:
+
+| Section | What you can manage |
+| --- | --- |
+| **Overview** | Content counts, quick shortcuts, demo reset. |
+| **Business Listings** | Create/edit/delete listings, publish/unpublish, slug, category, description, rating/reviews, tags, location, phone/WhatsApp/website, featured/top-rated flags, image upload. |
+| **Marketplace Items** | Create/edit/delete items, category, price, condition (New/Used), location, seller, negotiable, badge, published, image upload. |
+| **Categories** | Business categories (slug, name, card copy, icon, hero title/sub/image, order, published) and Marketplace categories (add/rename/delete). Deleting a business category keeps its listings and moves them to “No category” (reassign them first if you prefer). |
+| **Pricing Plans** | Plan name, description, monthly/annual price, features, popular badge, CTA label/WhatsApp text, active toggle, order. |
+| **Site Content** | Editable text settings (home hero copy, section headings, stats, footer, contact details, page copy…). |
+| **Media Library** | View uploaded images, copy URLs, upload new images, delete images. |
+
+New business categories automatically get a public page at `category.html?slug=<slug>`. The 12 categories that ship with hand-built pages (`categories/<slug>.html`) continue to use those. Marketplace items and listings without a dedicated built-in page work as before.
+
+Images: JPG, PNG, WebP, GIF, SVG, AVIF, max 5 MB (live) / 2 MB (demo). Files are stored in `DATA_DIR/uploads/` with randomized names and served at `/uploads/<file>`. SVGs are served with a restrictive sandbox CSP.
+
+### Public hydration
+
+`assets/cms-public.js` loads content on these pages:
+
+- `index.html` / `home.html` — categories, top-rated listings, pricing plans, stats, hero copy
+- `categories/<slug>.html` and `category.html?slug=<slug>` — category hero, listings, other categories, not-found state
+- `all-categories.html` — category grid
+- `marketplace.html` — categories/chips, items, hero & sell copy
+- `how-it-works.html` — intro copy
+- `contact.html` is intentionally header/footer only (contact details come from static markup; footer e-mail is `streetsbillboardbw@gmail.com`)
+
+`assets/category.js` and `assets/marketplace.js` handle delegated interactions and expose `window.SBCMS_PAGE.refresh()` so the admin's content changes re-render without a reload.
+
+Note: `index.html` and `home.html` are the same page — keep them byte-identical when editing either.
+
+---
+
+## API reference
+
+All API responses are JSON. Admin endpoints require `Authorization: Bearer <token>` from `POST /api/auth/login`.
+
+| Method & path | Auth | Purpose |
+| --- | --- | --- |
+| `GET /api/health` | Public | Service health/version. |
+| `POST /api/auth/login` | Public | `{ email, password }` → `{ token, user }`. |
+| `POST /api/auth/logout` | Bearer | Revoke the current token. |
+| `GET /api/auth/me` | Bearer | Current admin `{ user }`. |
+| `GET /api/public` | Public | All **published/active** rows for the six content tables. |
+| `GET /api/db/:table` | Bearer | All rows (including drafts) for `categories`, `listings`, `marketplace_categories`, `marketplace_items`, `pricing_plans`, `site_settings`. |
+| `POST /api/db/:table` | Bearer | Create a row (returns the saved row; `409` on duplicate slug/ID/name). |
+| `PATCH /api/db/:table/:id` | Bearer | Update a row by primary key (`slug` for categories, `id` for listings/items/plans, `name` for marketplace categories, `key` for settings). Renaming a marketplace category updates its items. |
+| `DELETE /api/db/:table/:id` | Bearer | Delete a row. |
+| `GET /api/media` | Bearer | List uploaded images `{ name, url, created_at, size }`. |
+| `POST /api/media?name=<filename>` | Bearer | Raw image body with `Content-Type: image/...` (max 5 MB) → saved upload. |
+| `DELETE /api/media?name=<name>` | Bearer | Delete an uploaded image. |
+| `GET /uploads/<file>` | Public | Serve an uploaded image (CSP-sandboxed, immutable cache). |
+
+Errors use `{ "error": "message" }` with appropriate status codes (`400`, `401`, `404`, `409`, `413`, `415`, `429`, `500`).
+
+---
+
+## Server layout
+
+```
+package.json          scripts: start, dev, seed, set-admin
+Dockerfile            container image for Railway / VPS / Fly.io
+.env.example          environment template
+server/
+  index.js            HTTP server: static files, /api routes, uploads, CORS, auth
+  db.js               SQLite schema, validation, CRUD, seeding, password hashing
+  cli.js              seed / set-admin / list-admins commands
+  data/               runtime data (gitignored): SQLite DB + uploads
+assets/
+  cms-config.js       frontend configuration (apiBase / enabled)
+  cms-store.js        client adapter: live API backend + localStorage demo backend
+  cms-public.js       public page hydration
+  admin.js / admin.css  admin app (built from parts — see note below)
+  cms-seed.js / .json seed content used by server and demo mode
+StreetsAdmin/
+  index.html          admin app shell (served at /StreetsAdmin)
+category.html         generic page for CMS-created business categories
+```
+
+`assets/admin.js` is assembled from source parts in `C:\tmp\opencode\admin_parts\*.js` with `python C:\tmp\opencode\concat_admin.py`. If those temp parts aren't available, edit `assets/admin.js` directly (it is plain, unminified JS) and re-run `node --check assets/admin.js`.
+
+---
+
+## Maintenance commands
+
+```bash
+npm start                                         # run API + static site
+npm run dev                                       # same with node --watch
+npm run seed                                      # upsert assets/cms-seed.json into the DB
+npm run set-admin -- streetsbillboardbw@gmail.com 'new-password'
+node server/cli.js list-admins
+```
+
+`npm run seed` is safe to re-run: it upserts the shipped categories, listings, marketplace categories/items, pricing plans and site settings by their primary keys (it does not delete records you added, but it overwrites matching seed rows). Run it after changing `assets/cms-seed.json` or when starting from an existing database that is missing content.
 
 ---
 
@@ -150,10 +247,22 @@ category.html          Generic category page for categories created in the CMS
 
 | Symptom | Fix |
 | --- | --- |
-| Admin login says invalid credentials | Check the user exists under **Authentication → Users** and is confirmed. In demo mode sign in with `streetsbillboardbw@gmail.com` / `StreetsBillboard2026!` (or use **One-click demo login**). |
-| “new row violates row-level security policy” | The signed-in user's UUID is missing from `public.admins`. Run the `insert into public.admins …` statement from step 4. |
-| Uploads fail with “Bucket not found” / policy error | Re-run `supabase/schema.sql` — it creates the `media` bucket and its policies. |
-| Public pages still show old content | Wait 30 s or reload (session cache); confirm `assets/cms-config.js` has the right URL/key; check the browser console for `[Streets Billboard CMS]` warnings. |
-| Admin changes not visible on public pages | Without Supabase configured, public pages only use demo data when opened with `?cms=demo`. With Supabase, make sure the row is **Published/Active**. |
-| Demo data looks wrong after experimenting | Admin → Overview → **Reset demo data** (or clear `sb-cms-demo-*` keys in localStorage). |
-| Old assets after a deploy | Bump `CACHE_NAME` in `sw.js` and redeploy; the service worker clears older caches on activate. |
+| Public pages show old/static content | Confirm the server is running and `assets/cms-config.js` has `enabled: true` (and `apiBase` correct if the frontend is hosted separately). Hard-refresh or clear the service worker cache after upgrading. |
+| Admin says “Network error — could not reach the CMS server” | The backend isn't running at the configured `apiBase` (or the site is opened from a static-only server). Run `npm start`, or use `/StreetsAdmin/?cms=demo` for local preview. |
+| Admin login says “Incorrect e-mail or password” (live) | Check the account with `node server/cli.js list-admins`; reset with `npm run set-admin -- <email> <password>`. In demo mode use `streetsbillboardbw@gmail.com` / `StreetsBillboard2026!`. |
+| Login says “Failed to fetch” from a separately hosted frontend | Add the frontend origin (scheme + host + port, no trailing slash) to `CORS_ORIGIN` on the server and restart it. |
+| Uploaded image URL points at localhost in production | Set `PUBLIC_BASE_URL` to the public backend origin and restart. |
+| Data disappears after redeploy (Render/Railway) | `DATA_DIR` is not on a persistent disk/volume. Attach a disk, mount it (e.g. `/var/data`), set `DATA_DIR` to that path, redeploy. |
+| “Too many sign-in attempts” | Wait 15 minutes, or restart the server to clear the in-memory rate-limit table. |
+| Port already in use locally | `PORT=3100 npm start` (PowerShell: `$env:PORT=3100; npm start`). |
+
+---
+
+## Go-live checklist
+
+1. Deploy the server to your host with a persistent disk mounted and `DATA_DIR` set.
+2. Set `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` **before first boot**, or run `npm run set-admin -- …` after.
+3. If the frontend is hosted separately, set `apiBase` in `assets/cms-config.js` and `CORS_ORIGIN` on the server.
+4. Visit `/StreetsAdmin`, sign in, change any content, and confirm it appears on the public pages.
+5. Confirm `/api/health` returns `{ "ok": true }` and robots/noindex rules are active (`/robots.txt`).
+6. Back up `DATA_DIR` regularly.

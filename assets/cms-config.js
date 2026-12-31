@@ -1,22 +1,23 @@
 /* ============================================================================
  * Streets Billboard CMS — configuration
  * ----------------------------------------------------------------------------
- * 1. Create a free project at https://supabase.com
- * 2. In the Supabase SQL editor run:  supabase/schema.sql  then  supabase/seed.sql
- * 3. Create an admin user for streetsbillboardbw@gmail.com
- *    (Authentication → Users → Add user) and add its UUID to the public.admins
- *    table (see the comment at the bottom of schema.sql).
- * 4. Copy your Project URL and "anon public" API key from
- *    Supabase Dashboard → Project Settings → API into the two fields below.
- * 5. Open /StreetsAdmin (StreetsAdmin/index.html) and sign in with the admin
- *    user's e-mail + password. The admin page is unlisted — it is not linked
- *    from the public site.
+ * The CMS backend is the Node.js + SQLite server in server/ (run `npm start`).
  *
- * While these fields are empty the site keeps using its built-in static
- * content, and /StreetsAdmin runs in "Demo mode" (browser localStorage only).
+ * 1. Same-origin deployment (recommended): deploy this whole repository to a
+ *    Node host (Render, Railway, VPS…) and run `npm start`. The server serves
+ *    the static site AND the API, so no change is needed below.
+ * 2. Separate frontend + backend: host the static files anywhere (e.g. GitHub
+ *    Pages) and set apiBase to your backend's public URL, e.g.
+ *        apiBase: 'https://streets-billboard.onrender.com'
+ *    Then add the frontend origin to CORS_ORIGIN on the server and restart it.
+ * 3. Static-only hosting with no backend: set enabled: false to keep the public
+ *    site on its built-in content and /StreetsAdmin in browser demo mode.
+ *
+ * The admin page is unlisted (not linked from the public site) and lives at
+ * /StreetsAdmin. Administrator logins are created on the server — see CMS.md.
  * ========================================================================== */
 window.SB_CMS_CONFIG = {
-  supabaseUrl: '',        // e.g. 'https://abcdefghijklm.supabase.co'
-  supabaseAnonKey: '',    // e.g. 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
-  mediaBucket: 'media'    // public storage bucket created by schema.sql
+  enabled: true,   // false = static site + demo admin (no network calls)
+  apiBase: '',     // '' = same origin as the site, or 'https://your-backend.example.com'
+  timeoutMs: 15000 // API request timeout in milliseconds
 };

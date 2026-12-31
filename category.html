@@ -685,7 +685,7 @@
   <script>
     /* Static fallback: when no CMS backend is configured, send built-in slugs to their
        dedicated pages and unknown slugs to the All Categories index. With a CMS
-       configured (Supabase or ?cms=demo) cms-public.js hydrates this page instead. */
+       configured (Node backend or ?cms=demo) cms-public.js hydrates this page instead. */
     (function () {
       var S = window.SBCMS;
       if (!S || S.mode !== 'static') return;

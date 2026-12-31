@@ -1,5 +1,5 @@
 /* Streets Billboard — Service Worker (offline app shell + runtime cache) */
-const CACHE_NAME = 'streets-billboard-v10';
+const CACHE_NAME = 'streets-billboard-v11';
 
 const APP_SHELL = [
   './',
@@ -118,6 +118,12 @@ self.addEventListener('fetch', (event) => {
   // Never serve stale CMS configuration or seed data from the service worker
   // cache — edits to assets/cms-config.js must take effect on the next load.
   if (url.origin === self.location.origin && /\/assets\/cms-(config|seed)\.(js|json)$/.test(url.pathname)) {
+    return;
+  }
+
+  // API calls and uploaded media always go straight to the network — never
+  // cache live CMS content or user uploads in the app-shell cache.
+  if (url.origin === self.location.origin && (url.pathname === '/api' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/uploads/'))) {
     return;
   }
 
