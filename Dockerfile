@@ -17,8 +17,9 @@ COPY *.html ./
 COPY favicon.ico manifest.webmanifest robots.txt sw.js ./
 
 RUN mkdir -p /data && chown -R node:node /data /app
-USER node
 VOLUME ["/data"]
 EXPOSE 3000
 
-CMD ["node", "--disable-warning=ExperimentalWarning", "server/index.js"]
+# Starts as root briefly so it can take ownership of a freshly mounted volume
+# at DATA_DIR, then drops to the unprivileged "node" user (see server/entrypoint.js).
+CMD ["node", "--disable-warning=ExperimentalWarning", "server/entrypoint.js"]
